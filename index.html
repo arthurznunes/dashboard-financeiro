@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Finanças Pessoais & Carteira</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js"></script>
+<link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
+<link href="[https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap](https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap)" rel="stylesheet">
+<script src="[https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js](https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js)"></script>
 <style>
   :root{
     --bg:            #0B1120;
@@ -324,7 +324,6 @@
   <nav class="page-tabs">
     <button class="tab-btn active" data-page="principal">Visão Geral</button>
     <button class="tab-btn" data-page="dashboard">Investimentos</button>
-    <button class="tab-btn" data-page="ativos">Ativos</button>
     <button class="tab-btn" data-page="acoes">Ações</button>
     <button class="tab-btn" data-page="fiis">FIIs</button>
   </nav>
@@ -334,7 +333,7 @@
     <header class="hero">
       <div>
         <p class="eyebrow">Finanças Pessoais · Último fechamento: <span id="patrimonioUltimaData">—</span></p>
-        <h1>Principal</h1>
+        <h1>Visão Geral & Balanço Mensal</h1>
       </div>
       <div>
         <button class="import-trigger" id="btnSyncSheetsPrincipal" title="Buscar dados atualizados do Google Sheets">
@@ -416,56 +415,10 @@
       <div id="goalsSummary" style="margin-top:12px;"></div>
     </section>
 
-    <section class="grid-2">
-      <div class="panel">
-        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom: 2px;">
-          <h3 style="margin:0;">Alocação por mercado</h3>
-          <button class="clear-filters" id="clearTipo" style="display:none; margin:0; padding:0;">Limpar filtro</button>
-        </div>
-        <div class="chart-box"><canvas id="chartTipo"></canvas></div>
-        <div class="legend-row" id="legendTipo"></div>
-      </div>
-      <div class="panel">
-        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom: 2px;">
-          <h3 style="margin:0;">Alocação por grupo</h3>
-          <button class="clear-filters" id="clearGrupo" style="display:none; margin:0; padding:0;">Limpar filtro</button>
-        </div>
-        <div class="chart-box"><canvas id="chartGrupo"></canvas></div>
-        <div class="legend-row" id="legendGrupo"></div>
-      </div>
-      <div class="panel">
-        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom: 2px;">
-          <h3 style="margin:0;">Alocação por setor</h3>
-          <button class="clear-filters" id="clearSetor" style="display:none; margin:0; padding:0;">Limpar filtro</button>
-        </div>
-        <div class="chart-box"><canvas id="chartSetor"></canvas></div>
-        <div class="legend-row" id="legendSetor"></div>
-      </div>
-      <div class="panel">
-        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom: 2px;">
-          <h3 style="margin:0;">Alocação por ativo</h3>
-          <button class="clear-filters" id="clearAtivo" style="display:none; margin:0; padding:0;">Limpar filtro</button>
-        </div>
-        <div class="chart-box"><canvas id="chartAtivo"></canvas></div>
-        <div class="legend-row" id="legendAtivo"></div>
-      </div>
-    </section>
-
     <section class="panel" style="margin:16px 0;">
       <h3>Distribuição da carteira</h3>
       <div class="chart-box" id="sankeyBox" style="height:580px;"></div>
     </section>
-
-  </div>
-
-  <div id="page-ativos" class="page-view" style="display:none;">
-    <header class="hero">
-      <div>
-        <p class="eyebrow">Carteira pessoal · Atualizado em <span class="posDateSpan">—</span></p>
-        <h1>Ativos</h1>
-        <p class="hero-meta"><span id="posCount">0</span> ativos em carteira · <span id="filtroAtivoNotice">Mostrando todos os ativos</span></p>
-      </div>
-    </header>
 
     <section class="panel table-panel">
       <h3>Posição detalhada</h3>
@@ -475,6 +428,7 @@
         </div>
       </div>
     </section>
+
   </div>
 
   <div id="page-acoes" class="page-view" style="display:none;">
@@ -665,7 +619,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const URL_BANCO_SHEETS = 'https://script.google.com/macros/s/AKfycbw3Kxlt8FQifEsMWg7zvG9p3csNCn7ksnn_UgvKqgg-2LLbn_nuuVK6f1XQyGvavlwihA/exec';
+const URL_BANCO_SHEETS = '[https://script.google.com/macros/s/AKfycbw3Kxlt8FQifEsMWg7zvG9p3csNCn7ksnn_UgvKqgg-2LLbn_nuuVK6f1XQyGvavlwihA/exec](https://script.google.com/macros/s/AKfycbw3Kxlt8FQifEsMWg7zvG9p3csNCn7ksnn_UgvKqgg-2LLbn_nuuVK6f1XQyGvavlwihA/exec)';
 
 let rawData = [];
 let sheetWatchlist = [];
@@ -1536,36 +1490,15 @@ function renderAcoesWatchlistTable(){
 }
 
 function renderAll(){
-  const dataFiltrada = filtered();
-  const dataGeral = rawData;
-
   renderPrincipalPage();
-  renderKpis(dataGeral);
-  renderSankey(dataGeral);
-  renderTable(dataGeral);
-  renderFiiTable(dataGeral);
-  renderAcoesKpis(dataGeral);
-  renderAcoesCarteiraTable(dataGeral);
+  renderKpis(rawData);
+  renderSankey(rawData);
+  renderTable(rawData);
+  renderFiiTable(rawData);
+  renderAcoesKpis(rawData);
+  renderAcoesCarteiraTable(rawData);
   const posCountEl = document.getElementById('posCount');
-  if (posCountEl) posCountEl.textContent = dataGeral.length;
-
-  renderTipoChart(dataFiltrada);
-  renderGrupoChart(dataFiltrada);
-  renderSetorChart(dataFiltrada);
-  renderAtivoChart(dataFiltrada);
-
-  updateAtivoFilterNotice();
-}
-
-function updateAtivoFilterNotice(){
-  const el = document.getElementById('filtroAtivoNotice');
-  if(!el) return;
-  const parts = [];
-  if(activeTipos.size) parts.push([...activeTipos].join(', '));
-  if(activeGrupos.size) parts.push([...activeGrupos].join(', '));
-  el.textContent = parts.length
-    ? `Filtrando por: ${parts.join(' · ')} — ajuste na aba Investimentos`
-    : 'Mostrando todos os ativos';
+  if (posCountEl) posCountEl.textContent = rawData.length;
 }
 
 function renderKpis(data){
@@ -1584,130 +1517,6 @@ function renderKpis(data){
 
 function destroyChart(key){ if(charts[key]){ charts[key].destroy(); delete charts[key]; } }
 
-function renderTipoChart(data){
-  destroyChart('tipo');
-  document.getElementById('clearTipo').style.display = activeTipos.size > 0 ? 'inline-block' : 'none';
-
-  const map = {};
-  data.forEach(d=>{ map[d.tipo] = (map[d.tipo]||0) + d.totalAtual; });
-  const labels = Object.keys(map);
-  const values = Object.values(map);
-  const colors = labels.map((l,i)=> TIPO_COLORS[l] || SECTOR_PALETTE[i % SECTOR_PALETTE.length]);
-
-  const ctx = document.getElementById('chartTipo');
-  charts.tipo = new Chart(ctx, {
-    type:'doughnut',
-    data:{ labels, datasets:[{ data:values, backgroundColor:colors, borderColor:'#121B2C', borderWidth:3, hoverOffset:6 }] },
-    options:{
-      responsive:true, maintainAspectRatio:false, cutout:'68%',
-      onClick: (event, elements, chart) => {
-        if (elements.length > 0) {
-          toggleSet(activeTipos, chart.data.labels[elements[0].index]);
-          renderAll();
-        }
-      },
-      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=> ` ${c.label}: ${fmtBRL(c.parsed)} (${(c.parsed/values.reduce((a,b)=>a+b,0)*100).toFixed(1)}%)` } } }
-    }
-  });
-  const total = values.reduce((a,b)=>a+b,0);
-  document.getElementById('legendTipo').innerHTML = labels.map((l,i)=>`
-    <div class="li"><span class="dot" style="background:${colors[i]}"></span>${l} · ${total?(values[i]/total*100).toFixed(1):0}%</div>
-  `).join('') || '<span style="color:var(--muted-dim)">Sem dados para esse filtro</span>';
-}
-
-function renderGrupoChart(data){
-  destroyChart('grupo');
-  document.getElementById('clearGrupo').style.display = activeGrupos.size > 0 ? 'inline-block' : 'none';
-
-  const map = {};
-  data.forEach(d=>{ map[d.grupo] = (map[d.grupo]||0) + d.totalAtual; });
-  const labels = Object.keys(map);
-  const values = Object.values(map);
-  const colors = labels.map(l=>GROUP_COLORS[l] || '#888');
-
-  const ctx = document.getElementById('chartGrupo');
-  charts.grupo = new Chart(ctx, {
-    type:'doughnut',
-    data:{ labels, datasets:[{ data:values, backgroundColor:colors, borderColor:'#121B2C', borderWidth:3, hoverOffset:6 }] },
-    options:{
-      responsive:true, maintainAspectRatio:false, cutout:'68%',
-      onClick: (event, elements, chart) => {
-        if (elements.length > 0) {
-          toggleSet(activeGrupos, chart.data.labels[elements[0].index]);
-          renderAll();
-        }
-      },
-      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=> ` ${c.label}: ${fmtBRL(c.parsed)} (${(c.parsed/values.reduce((a,b)=>a+b,0)*100).toFixed(1)}%)` } } }
-    }
-  });
-  const total = values.reduce((a,b)=>a+b,0);
-  document.getElementById('legendGrupo').innerHTML = labels.map((l,i)=>`
-    <div class="li"><span class="dot" style="background:${colors[i]}"></span>${l} · ${total?(values[i]/total*100).toFixed(1):0}%</div>
-  `).join('') || '<span style="color:var(--muted-dim)">Sem dados para esse filtro</span>';
-}
-
-function renderSetorChart(data){
-  destroyChart('setor');
-  document.getElementById('clearSetor').style.display = activeSetores.size > 0 ? 'inline-block' : 'none';
-
-  const map = {};
-  data.forEach(d=>{ map[d.setor] = (map[d.setor]||0) + d.totalAtual; });
-  const labels = Object.keys(map).sort((a,b)=>map[b]-map[a]);
-  const values = labels.map(l=>map[l]);
-  const colors = labels.map((l,i)=> SECTOR_PALETTE[i % SECTOR_PALETTE.length]);
-
-  const ctx = document.getElementById('chartSetor');
-  charts.setor = new Chart(ctx, {
-    type:'doughnut',
-    data:{ labels, datasets:[{ data:values, backgroundColor:colors, borderColor:'#121B2C', borderWidth:3, hoverOffset:6 }] },
-    options:{
-      responsive:true, maintainAspectRatio:false, cutout:'68%',
-      onClick: (event, elements, chart) => {
-        if (elements.length > 0) {
-          toggleSet(activeSetores, chart.data.labels[elements[0].index]);
-          renderAll();
-        }
-      },
-      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=> ` ${c.label}: ${fmtBRL(c.parsed)} (${(c.parsed/values.reduce((a,b)=>a+b,0)*100).toFixed(1)}%)` } } }
-    }
-  });
-  const total = values.reduce((a,b)=>a+b,0);
-  document.getElementById('legendSetor').innerHTML = labels.map((l,i)=>`
-    <div class="li"><span class="dot" style="background:${colors[i]}"></span>${l} · ${total?(values[i]/total*100).toFixed(1):0}%</div>
-  `).join('') || '<span style="color:var(--muted-dim)">Sem dados para esse filtro</span>';
-}
-
-function renderAtivoChart(data){
-  destroyChart('ativo');
-  document.getElementById('clearAtivo').style.display = activeAtivos.size > 0 ? 'inline-block' : 'none';
-
-  const map = {};
-  data.forEach(d=>{ map[d.ativo] = (map[d.ativo]||0) + d.totalAtual; });
-  const labels = Object.keys(map).sort((a,b)=>map[b]-map[a]);
-  const values = labels.map(l=>map[l]);
-  const colors = labels.map((l,i)=> SECTOR_PALETTE[i % SECTOR_PALETTE.length]);
-
-  const ctx = document.getElementById('chartAtivo');
-  charts.ativo = new Chart(ctx, {
-    type:'doughnut',
-    data:{ labels, datasets:[{ data:values, backgroundColor:colors, borderColor:'#121B2C', borderWidth:3, hoverOffset:6 }] },
-    options:{
-      responsive:true, maintainAspectRatio:false, cutout:'68%',
-      onClick: (event, elements, chart) => {
-        if (elements.length > 0) {
-          toggleSet(activeAtivos, chart.data.labels[elements[0].index]);
-          renderAll();
-        }
-      },
-      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=> ` ${c.label}: ${fmtBRL(c.parsed)} (${(c.parsed/values.reduce((a,b)=>a+b,0)*100).toFixed(1)}%)` } } }
-    }
-  });
-  const total = values.reduce((a,b)=>a+b,0);
-  document.getElementById('legendAtivo').innerHTML = labels.map((l,i)=>`
-    <div class="li"><span class="dot" style="background:${colors[i]}"></span>${l} · ${total?(values[i]/total*100).toFixed(1):0}%</div>
-  `).join('') || '<span style="color:var(--muted-dim)">Sem dados para esse filtro</span>';
-}
-
 function truncateLabel(s, max){ return s.length > max ? s.slice(0, max-1) + '…' : s; }
 
 function renderSankey(data){
@@ -1718,25 +1527,36 @@ function renderSankey(data){
     return;
   }
 
-  const W = 1300, H = 580;
+  const W = 1420, H = 580;
   const marginTop = 60, marginBottom = 14;
   const usableH = H - marginTop - marginBottom;
   const nodeW = 12;
-  const xCarteira = 30, xGrupo = 350, xSetor = 690, xAtivo = 1080;
-  const GAP_GRUPO = 16, GAP_SETOR = 8, GAP_ATIVO = 4;
+  const xMercado = 145, xCategoria = 470, xSetor = 810, xAtivo = 1190;
+  const GAP_MERCADO = 18, GAP_CATEGORIA = 14, GAP_SETOR = 8, GAP_ATIVO = 4;
 
-  const grupoOrder = [...new Set(data.map(d=>d.grupo))];
-  let grupoAgg = grupoOrder.map(g => ({
-    key:g, value: data.filter(d=>d.grupo===g).reduce((s,d)=>s+d.totalAtual,0)
+  const mercadoOrder = [...new Set(data.map(d=>d.tipo))];
+  let mercadoAgg = mercadoOrder.map(m => ({
+    key:m, value: data.filter(d=>d.tipo===m).reduce((s,d)=>s+d.totalAtual,0)
   }));
-  grupoAgg.sort((a,b)=>b.value-a.value);
+  mercadoAgg.sort((a,b)=>b.value-a.value);
+
+  let categoriaAgg = [];
+  mercadoAgg.forEach(m=>{
+    const gruposDoMercado = [...new Set(data.filter(d=>d.tipo===m.key).map(d=>d.grupo))];
+    const vals = gruposDoMercado.map(g => ({
+      key:g, mercado:m.key,
+      value: data.filter(d=>d.tipo===m.key && d.grupo===g).reduce((sum,d)=>sum+d.totalAtual,0)
+    }));
+    vals.sort((a,b)=>b.value-a.value);
+    categoriaAgg.push(...vals);
+  });
 
   let setorAgg = [];
-  grupoAgg.forEach(g=>{
-    const setoresDoGrupo = [...new Set(data.filter(d=>d.grupo===g.key).map(d=>d.setor))];
-    const vals = setoresDoGrupo.map(s => ({
-      key:s, grupo:g.key,
-      value: data.filter(d=>d.grupo===g.key && d.setor===s).reduce((sum,d)=>sum+d.totalAtual,0)
+  categoriaAgg.forEach(c=>{
+    const setoresDaCat = [...new Set(data.filter(d=>d.tipo===c.mercado && d.grupo===c.key).map(d=>d.setor))];
+    const vals = setoresDaCat.map(s => ({
+      key:s, mercado:c.mercado, categoria:c.key,
+      value: data.filter(d=>d.tipo===c.mercado && d.grupo===c.key && d.setor===s).reduce((sum,d)=>sum+d.totalAtual,0)
     }));
     vals.sort((a,b)=>b.value-a.value);
     setorAgg.push(...vals);
@@ -1744,12 +1564,12 @@ function renderSankey(data){
 
   let ativoAgg = [];
   setorAgg.forEach(s=>{
-    const rows = data.filter(d=>d.grupo===s.grupo && d.setor===s.key).sort((a,b)=>b.totalAtual-a.totalAtual);
-    rows.forEach(r => ativoAgg.push({ key:r.ativo, grupo:s.grupo, setor:s.key, value:r.totalAtual }));
+    const rows = data.filter(d=>d.tipo===s.mercado && d.grupo===s.categoria && d.setor===s.key).sort((a,b)=>b.totalAtual-a.totalAtual);
+    rows.forEach(r => ativoAgg.push({ key:r.ativo, mercado:s.mercado, categoria:s.categoria, setor:s.key, value:r.totalAtual }));
   });
 
   function layoutColumn(items, gap){
-    const gapTotal = (items.length - 1) * gap;
+    const gapTotal = Math.max(items.length - 1, 0) * gap;
     const unit = Math.max(usableH - gapTotal, 1) / total;
     let cursor = marginTop;
     return items.map(it=>{
@@ -1760,44 +1580,58 @@ function renderSankey(data){
     });
   }
 
-  const grupoNodes = layoutColumn(grupoAgg, GAP_GRUPO);
+  const mercadoNodes = layoutColumn(mercadoAgg, GAP_MERCADO);
+  const categoriaNodes = layoutColumn(categoriaAgg, GAP_CATEGORIA);
   const setorNodes = layoutColumn(setorAgg, GAP_SETOR);
   const ativoNodes = layoutColumn(ativoAgg, GAP_ATIVO);
 
-  const color = (g) => GROUP_COLORS[g] || '#8B98B3';
-  const setorKey = (grupo, setor) => grupo + '||' + setor;
+  const colorCat = (g) => GROUP_COLORS[g] || '#8B98B3';
+  const colorMerc = (m) => TIPO_COLORS[m] || '#C9A24B';
+  const catKey = (m, g) => m + '||' + g;
+  const setorKey = (m, g, s) => m + '||' + g + '||' + s;
 
-  const linksCG = grupoNodes.map(g => ({
-    x0:xCarteira+nodeW, x1:xGrupo, y0t:g.y0, y0b:g.y1, y1t:g.y0, y1b:g.y1, color:color(g.key)
-  }));
-
-  const grupoByKey = {};
-  grupoNodes.forEach(g => grupoByKey[g.key] = g);
-  const grupoCursor = {};
-  grupoNodes.forEach(g => grupoCursor[g.key] = g.y0);
-  const linksGS = setorNodes.map(s => {
-    const gNode = grupoByKey[s.grupo];
-    const share = gNode.value > 0 ? s.value / gNode.value : 0;
-    const sliceH = gNode.h * share;
-    const y0t = grupoCursor[s.grupo];
+  const mercByKey = {};
+  mercadoNodes.forEach(m => mercByKey[m.key] = m);
+  const mercCursor = {};
+  mercadoNodes.forEach(m => mercCursor[m.key] = m.y0);
+  const linksMC = categoriaNodes.map(c => {
+    const mNode = mercByKey[c.mercado];
+    const share = mNode.value > 0 ? c.value / mNode.value : 0;
+    const sliceH = mNode.h * share;
+    const y0t = mercCursor[c.mercado];
     const y0b = y0t + sliceH;
-    grupoCursor[s.grupo] = y0b;
-    return { x0:xGrupo+nodeW, x1:xSetor, y0t, y0b, y1t:s.y0, y1b:s.y1, color:color(s.grupo) };
+    mercCursor[c.mercado] = y0b;
+    return { x0:xMercado+nodeW, x1:xCategoria, y0t, y0b, y1t:c.y0, y1b:c.y1, color:colorCat(c.key) };
+  });
+
+  const catByKey = {};
+  categoriaNodes.forEach(c => catByKey[catKey(c.mercado, c.key)] = c);
+  const catCursor = {};
+  categoriaNodes.forEach(c => catCursor[catKey(c.mercado, c.key)] = c.y0);
+  const linksCS = setorNodes.map(s => {
+    const ck = catKey(s.mercado, s.categoria);
+    const cNode = catByKey[ck];
+    const share = cNode.value > 0 ? s.value / cNode.value : 0;
+    const sliceH = cNode.h * share;
+    const y0t = catCursor[ck];
+    const y0b = y0t + sliceH;
+    catCursor[ck] = y0b;
+    return { x0:xCategoria+nodeW, x1:xSetor, y0t, y0b, y1t:s.y0, y1b:s.y1, color:colorCat(s.categoria) };
   });
 
   const setorByKey = {};
-  setorNodes.forEach(s => setorByKey[setorKey(s.grupo,s.key)] = s);
+  setorNodes.forEach(s => setorByKey[setorKey(s.mercado, s.categoria, s.key)] = s);
   const setorCursor = {};
-  setorNodes.forEach(s => setorCursor[setorKey(s.grupo,s.key)] = s.y0);
+  setorNodes.forEach(s => setorCursor[setorKey(s.mercado, s.categoria, s.key)] = s.y0);
   const linksSA = ativoNodes.map(a => {
-    const sNode = setorByKey[setorKey(a.grupo,a.setor)];
+    const sk = setorKey(a.mercado, a.categoria, a.setor);
+    const sNode = setorByKey[sk];
     const share = sNode.value > 0 ? a.value / sNode.value : 0;
     const sliceH = sNode.h * share;
-    const ck = setorKey(a.grupo,a.setor);
-    const y0t = setorCursor[ck];
+    const y0t = setorCursor[sk];
     const y0b = y0t + sliceH;
-    setorCursor[ck] = y0b;
-    return { x0:xSetor+nodeW, x1:xAtivo, y0t, y0b, y1t:a.y0, y1b:a.y1, color:color(a.grupo) };
+    setorCursor[sk] = y0b;
+    return { x0:xSetor+nodeW, x1:xAtivo, y0t, y0b, y1t:a.y0, y1b:a.y1, color:colorCat(a.categoria) };
   });
 
   function ribbon(l){
@@ -1808,35 +1642,40 @@ function renderSankey(data){
 
   let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" font-family="Inter, sans-serif">`;
 
-  svg += `<text x="${xCarteira}" y="20" fill="#5D6883" font-size="10.5" letter-spacing="1" font-weight="600">CARTEIRA</text>`;
-  svg += `<text x="${xGrupo}" y="20" fill="#5D6883" font-size="10.5" letter-spacing="1" font-weight="600">GRUPO</text>`;
+  svg += `<text x="${xMercado}" y="20" fill="#5D6883" font-size="10.5" letter-spacing="1" font-weight="600">MERCADO</text>`;
+  svg += `<text x="${xCategoria}" y="20" fill="#5D6883" font-size="10.5" letter-spacing="1" font-weight="600">CATEGORIA</text>`;
   svg += `<text x="${xSetor}" y="20" fill="#5D6883" font-size="10.5" letter-spacing="1" font-weight="600">SETOR</text>`;
   svg += `<text x="${xAtivo}" y="20" fill="#5D6883" font-size="10.5" letter-spacing="1" font-weight="600">ATIVO</text>`;
 
-  linksCG.forEach(l => svg += `<path d="${ribbon(l)}" fill="${l.color}" opacity="0.5"></path>`);
-  linksGS.forEach(l => svg += `<path d="${ribbon(l)}" fill="${l.color}" opacity="0.38"></path>`);
+  linksMC.forEach(l => svg += `<path d="${ribbon(l)}" fill="${l.color}" opacity="0.5"></path>`);
+  linksCS.forEach(l => svg += `<path d="${ribbon(l)}" fill="${l.color}" opacity="0.38"></path>`);
   linksSA.forEach(l => svg += `<path d="${ribbon(l)}" fill="${l.color}" opacity="0.28"></path>`);
 
-  svg += `<rect x="${xCarteira}" y="${marginTop}" width="${nodeW}" height="${usableH}" rx="3" fill="#EDF1F7"><title>Carteira total: ${fmtBRL(total)}</title></rect>`;
+  mercadoNodes.forEach(m=>{
+    const pct = (m.value/total*100).toFixed(1);
+    svg += `<rect x="${xMercado}" y="${m.y0}" width="${nodeW}" height="${Math.max(m.h,2)}" rx="3" fill="#EDF1F7"><title>${m.key}: ${fmtBRL(m.value)} (${pct}%)</title></rect>`;
+    svg += `<text x="${xMercado-14}" y="${m.y0 + m.h/2 + 4}" text-anchor="end" fill="${colorMerc(m.key)}" font-size="12" font-weight="600">${m.key} · ${pct}%</text>`;
+  });
 
-  grupoNodes.forEach(g=>{
-    const pct = (g.value/total*100).toFixed(1);
-    svg += `<rect x="${xGrupo}" y="${g.y0}" width="${nodeW}" height="${Math.max(g.h,2)}" rx="3" fill="#EDF1F7"><title>${g.key}: ${fmtBRL(g.value)} (${pct}%)</title></rect>`;
-    svg += `<text x="${xGrupo-14}" y="${g.y0 + g.h/2 + 4}" text-anchor="end" fill="${color(g.key)}" font-size="12" font-weight="600">${g.key} · ${pct}%</text>`;
+  categoriaNodes.forEach(c=>{
+    const mTotal = mercByKey[c.mercado].value;
+    const pct = (mTotal > 0 ? (c.value/mTotal*100) : 0).toFixed(1);
+    svg += `<rect x="${xCategoria}" y="${c.y0}" width="${nodeW}" height="${Math.max(c.h,2)}" rx="3" fill="#EDF1F7"><title>${c.key}: ${fmtBRL(c.value)} (${pct}% do mercado ${c.mercado})</title></rect>`;
+    svg += `<text x="${xCategoria-14}" y="${c.y0 + c.h/2 + 4}" text-anchor="end" fill="${colorCat(c.key)}" font-size="12" font-weight="600">${c.key} · ${pct}%</text>`;
   });
 
   setorNodes.forEach(s=>{
-    const gTotal = grupoByKey[s.grupo].value;
-    const pct = (gTotal > 0 ? (s.value/gTotal*100) : 0).toFixed(1);
-    svg += `<rect x="${xSetor}" y="${s.y0}" width="${nodeW}" height="${Math.max(s.h,2)}" rx="3" fill="#EDF1F7"><title>${s.key}: ${fmtBRL(s.value)} (${pct}% do grupo ${s.grupo})</title></rect>`;
-    svg += `<text x="${xSetor-14}" y="${s.y0 + s.h/2 + 4}" text-anchor="end" fill="${color(s.grupo)}" font-size="11" font-weight="600">${truncateLabel(s.key,22)} · ${pct}%</text>`;
+    const cTotal = catByKey[catKey(s.mercado, s.categoria)].value;
+    const pct = (cTotal > 0 ? (s.value/cTotal*100) : 0).toFixed(1);
+    svg += `<rect x="${xSetor}" y="${s.y0}" width="${nodeW}" height="${Math.max(s.h,2)}" rx="3" fill="#EDF1F7"><title>${s.key}: ${fmtBRL(s.value)} (${pct}% de ${s.categoria})</title></rect>`;
+    svg += `<text x="${xSetor-14}" y="${s.y0 + s.h/2 + 4}" text-anchor="end" fill="${colorCat(s.categoria)}" font-size="11" font-weight="600">${truncateLabel(s.key,22)} · ${pct}%</text>`;
   });
 
   ativoNodes.forEach(a=>{
-    const sTotal = setorByKey[setorKey(a.grupo,a.setor)].value;
+    const sTotal = setorByKey[setorKey(a.mercado, a.categoria, a.setor)].value;
     const pct = (sTotal > 0 ? (a.value/sTotal*100) : 0).toFixed(1);
     svg += `<rect x="${xAtivo}" y="${a.y0}" width="${nodeW}" height="${Math.max(a.h,2)}" rx="3" fill="#EDF1F7"><title>${a.key}: ${fmtBRL(a.value)} (${pct}% do setor ${a.setor})</title></rect>`;
-    svg += `<text x="${xAtivo-14}" y="${a.y0 + a.h/2 + 4}" text-anchor="end" fill="${color(a.grupo)}" font-size="11" font-weight="600" font-family="'IBM Plex Mono',monospace">${truncateLabel(a.key,20)} · ${pct}%</text>`;
+    svg += `<text x="${xAtivo-14}" y="${a.y0 + a.h/2 + 4}" text-anchor="end" fill="${colorCat(a.categoria)}" font-size="11" font-weight="600" font-family="'IBM Plex Mono',monospace">${truncateLabel(a.key,20)} · ${pct}%</text>`;
   });
 
   svg += `</svg>`;
@@ -1926,7 +1765,6 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
     document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b===btn));
     document.querySelectorAll('.page-view').forEach(pv=> pv.style.display = 'none');
     document.getElementById('page-'+page).style.display = '';
-    if(page === 'ativos') updateAtivoFilterNotice();
     if(page === 'principal') renderPrincipalPage();
     if(page === 'dashboard') renderAll();
   });

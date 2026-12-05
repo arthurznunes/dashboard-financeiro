@@ -1,0 +1,2010 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finanças Pessoais & Carteira</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:            #0B1120;
+    --panel:         #121B2C;
+    --panel-alt:     #182339;
+    --hairline:      #26314A;
+    --text:          #EDF1F7;
+    --muted:         #8B98B3;
+    --muted-dim:     #5D6883;
+    --gold:          #C9A24B;
+    --gold-soft:     rgba(201,162,75,.14);
+    --positive:      #34C77B;
+    --positive-soft: rgba(52,199,123,.14);
+    --negative:      #F0594B;
+    --negative-soft: rgba(240,89,75,.14);
+    --c-acoes:       #C9A24B;
+    --c-fii:         #4FB6C7;
+    --c-etf:         #8B7FD1;
+    --c-cripto:      #E08E45;
+    --c-caixa:       #7FC8A9;
+    --c-reserva:     #6FA8DC;
+    --radius:        10px;
+    --shadow:        0 20px 50px -20px rgba(0,0,0,.6);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1100px 500px at 85% -10%, rgba(201,162,75,.08), transparent 60%),
+      radial-gradient(900px 500px at 0% 0%, rgba(79,182,199,.06), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  ::selection{ background:var(--gold-soft); color:var(--gold); }
+  :focus-visible{ outline:2px solid var(--gold); outline-offset:2px; border-radius:4px; }
+
+  .num{ font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums; }
+  .serif{ font-family:'Fraunces',serif; }
+
+  .page{ max-width:1800px; margin:0 auto; padding:0 32px 80px; }
+
+  .page-tabs{
+    display:flex; gap:4px; padding:20px 0 0; flex-wrap:wrap;
+  }
+  .tab-btn{
+    background:none; border:none; color:var(--muted); font-family:'Inter',sans-serif;
+    font-size:13.5px; font-weight:600; padding:10px 16px; border-radius:8px 8px 0 0;
+    cursor:pointer; transition:.15s ease; border-bottom:2px solid transparent;
+  }
+  .tab-btn:hover{ color:var(--text); }
+  .tab-btn.active{ color:var(--gold); border-bottom:2px solid var(--gold); background:var(--gold-soft); }
+
+  header.hero{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:24px;
+    padding:36px 0 26px; flex-wrap:wrap; border-bottom:1px solid var(--hairline);
+  }
+  .eyebrow{
+    font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold);
+    font-weight:600; margin:0 0 10px;
+  }
+  h1{
+    font-family:'Fraunces',serif; font-weight:700; font-size:clamp(28px,4vw,42px);
+    margin:0; letter-spacing:-.01em; line-height:1.05;
+  }
+  .hero-meta{ color:var(--muted); font-size:13.5px; margin-top:10px; }
+  .hero-meta span{ color:var(--text); font-family:'IBM Plex Mono',monospace; }
+
+  .import-trigger{
+    display:inline-flex; align-items:center; gap:8px;
+    background:transparent; border:1px solid var(--hairline); color:var(--muted);
+    padding:9px 14px; border-radius:100px; font-size:12.5px; font-weight:500;
+    cursor:pointer; transition:.15s ease; white-space:nowrap;
+  }
+  .import-trigger:hover{ border-color:var(--gold); color:var(--gold); }
+  .import-trigger svg{ width:14px; height:14px; }
+
+  .kpi-row{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px;
+    margin:26px 0 8px;
+  }
+  .kpi{
+    background:var(--panel); border:1px solid var(--hairline); border-radius:var(--radius);
+    padding:18px 18px 16px;
+  }
+  .kpi .lbl{ font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted-dim); margin-bottom:10px; }
+  .kpi .val{ font-family:'Fraunces',serif; font-size:23px; font-weight:600; letter-spacing:-.01em; }
+  .kpi .sub{ font-size:12px; margin-top:6px; font-family:'IBM Plex Mono',monospace; color:var(--muted); }
+  .pos{ color:var(--positive); } .neg{ color:var(--negative); }
+
+  .clear-filters{ background:none; border:none; color:var(--muted-dim); font-size:12px; text-decoration:underline; cursor:pointer; }
+  .clear-filters:hover{ color:var(--gold); }
+
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:8px 0; }
+  .panel{
+    background:var(--panel); border:1px solid var(--hairline); border-radius:var(--radius);
+    padding:20px 22px 16px;
+  }
+  .panel h3{
+    font-family:'Fraunces',serif; font-size:16px; font-weight:600; margin:0 0 2px;
+  }
+  .panel .panel-sub{ font-size:12px; color:var(--muted-dim); margin-bottom:14px; }
+  .chart-box{ position:relative; height:270px; }
+
+  .legend-row{ display:flex; flex-wrap:wrap; gap:10px 16px; margin-top:12px; }
+  .legend-row .li{ display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
+  .legend-row .dot{ width:8px; height:8px; border-radius:50%; flex:none; }
+
+  .table-panel{ margin:16px 0 0; }
+  .dtable{ min-width:0; font-size:12px; }
+  .dtable-head, .drow{
+    display:grid;
+    grid-template-columns:
+      minmax(80px,0.8fr) minmax(200px,2fr) minmax(90px,0.8fr)
+      minmax(110px,1fr) minmax(110px,1fr) minmax(90px,0.8fr) minmax(90px,0.8fr);
+    align-items:center;
+    column-gap:3px;
+  }
+  .dtable-head{
+    border-bottom:1px solid var(--hairline); margin-bottom:2px;
+  }
+  .dtable-head .dcell{
+    padding:0 6px 9px; font-size:9.5px; text-transform:uppercase; letter-spacing:.04em;
+    color:var(--muted-dim); font-weight:600; text-align:right; white-space:nowrap;
+    cursor:pointer; user-select:none; overflow:hidden; text-overflow:ellipsis;
+  }
+  .dtable-head .dcell:hover{ color:var(--gold); }
+  .dtable-head .dcell:nth-child(1), .dtable-head .dcell:nth-child(2){ text-align:left; }
+  .dtable-head .dcell .arrow{ font-size:8px; margin-left:2px; opacity:.6; }
+
+  .drow .dcell{
+    padding:9px 6px; text-align:right; font-family:'IBM Plex Mono',monospace;
+    white-space:nowrap;
+  }
+  .drow .dcell:nth-child(1), .drow .dcell:nth-child(2){ text-align:left; font-family:'Inter',sans-serif; }
+  .drow .dcell:nth-child(2){ overflow:hidden; text-overflow:ellipsis; }
+  .drow:hover{ background:var(--panel-alt); }
+  .ativo-cell{ font-family:'IBM Plex Mono',monospace !important; font-weight:600; }
+  .pct-grupo-cell{ color:var(--muted); }
+
+  /* Balanço mensal table */
+  .balanco-grid{
+    display:grid;
+    grid-template-columns: 95px 125px 125px 125px minmax(180px, 1fr);
+    align-items:center;
+    gap:4px;
+    font-size:12px;
+  }
+  .balanco-head{
+    border-bottom:1px solid var(--hairline);
+    padding-bottom:8px;
+    margin-bottom:4px;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--muted-dim);
+    font-weight:600;
+  }
+  .balanco-head .bcell{ text-align:right; padding:0 6px; }
+  .balanco-head .bcell:nth-child(1), .balanco-head .bcell:nth-child(5){ text-align:left; }
+  .balanco-row{
+    border-bottom:1px solid var(--hairline);
+    padding:8px 0;
+  }
+  .balanco-row:last-child{ border-bottom:none; }
+  .balanco-row:hover{ background:var(--panel-alt); }
+  .balanco-row .bcell{
+    text-align:right;
+    padding:0 6px;
+    font-family:'IBM Plex Mono',monospace;
+    white-space:nowrap;
+  }
+  .balanco-row .bcell:nth-child(1){ text-align:left; font-weight:600; color:var(--text); }
+  .balanco-row .bcell:nth-child(5){
+    text-align:left;
+    font-family:'Inter',sans-serif;
+    color:var(--muted);
+    white-space:normal;
+    font-size:11.5px;
+  }
+  .balanco-scroll{ max-height:340px; overflow-y:auto; padding-right:4px; }
+
+  .group-card{
+    border:1px solid var(--hairline); border-radius:12px; overflow:hidden;
+    margin-bottom:14px; background:rgba(237,241,247,.012);
+  }
+  .group-card:last-child{ margin-bottom:0; }
+  .group-card-header{
+    display:flex; align-items:baseline; gap:9px; padding:12px 14px;
+    background:var(--panel-alt); border-bottom:1px solid var(--hairline);
+  }
+  .group-card-header .dot{ width:8px; height:8px; border-radius:50%; flex:none; }
+  .group-card-header .name{ font-family:'Fraunces',serif; font-size:14.5px; font-weight:600; color:var(--text); }
+  .group-card-header .meta{ font-size:11.5px; color:var(--muted-dim); font-family:'IBM Plex Mono',monospace; margin-left:auto; white-space:nowrap; }
+  .group-card .dtable-head{ padding-top:10px; background:transparent; }
+  .group-card .drow{ border-bottom:1px solid var(--hairline); }
+  .group-card .drow:last-child{ border-bottom:none; }
+  .empty-table{ text-align:center; color:var(--muted-dim); padding:30px; font-size:13px; }
+
+  .tier-badge{
+    display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:11px;
+    font-weight:600; padding:3px 9px; border-radius:100px;
+    background:var(--panel-alt); border:1px solid var(--hairline); color:var(--text);
+  }
+
+  .dtable.acoeswl .dtable-head, .dtable.acoeswl .drow{
+    grid-template-columns:
+      minmax(80px,0.7fr) minmax(100px,0.8fr) minmax(110px,0.9fr) minmax(100px,0.8fr)
+      minmax(90px,0.7fr) minmax(110px,0.9fr) minmax(100px,0.8fr) minmax(160px,1fr);
+  }
+  .dtable.acoeswl .dcell:last-child, .dtable.acoeswl .drow > .dcell:last-child{ text-align:right; }
+
+  .goal-row{
+    display:grid; grid-template-columns:180px 1fr 90px;
+    gap:16px; align-items:center; padding:12px 0; border-bottom:1px solid var(--hairline);
+  }
+  .goal-row:last-child{ border-bottom:none; }
+  .goal-name{ display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; }
+  .goal-name .dot{ width:8px; height:8px; border-radius:50%; flex:none; }
+  .goal-bar-track{ position:relative; height:8px; background:var(--panel-alt); border-radius:100px; }
+  .goal-bar-fill{ position:absolute; left:0; top:0; height:100%; border-radius:100px; transition:width .2s ease; }
+  .goal-marker{ position:absolute; top:-4px; width:2px; height:16px; background:var(--text); border-radius:1px; }
+  .goal-bar-caption{ margin-top:6px; font-size:11px; color:var(--muted-dim); }
+  .goal-target-badge{
+    justify-self:end; font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600;
+    color:var(--gold); background:var(--gold-soft); border:1px solid rgba(201,162,75,.35);
+    padding:5px 10px; border-radius:6px; white-space:nowrap;
+  }
+
+  .analysis-form{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:14px 16px;
+    margin-top:16px;
+  }
+  .analysis-field label{
+    display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em;
+    color:var(--muted-dim); margin-bottom:6px; font-weight:600;
+  }
+  .analysis-field input{
+    width:100%; background:var(--panel-alt); border:1px solid var(--hairline); border-radius:8px;
+    padding:9px 11px; color:var(--text); font-family:'IBM Plex Mono',monospace; font-size:13px;
+    box-sizing:border-box;
+  }
+  .analysis-field input:focus{ border-color:var(--gold); outline:none; }
+  .analysis-field .hint{ font-size:10px; color:var(--muted-dim); margin-top:4px; }
+
+  .analysis-actions{ display:flex; gap:12px; margin-top:20px; flex-wrap:wrap; align-items:center; }
+  .btn-solid{
+    background:var(--gold); color:#1B140A; border:none; padding:10px 20px; border-radius:100px;
+    font-weight:600; font-size:13px; cursor:pointer; transition:.15s ease; font-family:'Inter',sans-serif;
+  }
+  .btn-solid:hover{ filter:brightness(1.08); }
+  .analysis-actions .import-trigger:disabled{ opacity:.35; cursor:not-allowed; }
+  .analysis-actions .import-trigger:disabled:hover{ border-color:var(--hairline); color:var(--muted); }
+
+  .analysis-results{ margin-top:22px; padding-top:20px; border-top:1px solid var(--hairline); display:none; }
+  .analysis-results.show{ display:block; }
+  .result-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:14px; }
+  .result-card{ background:var(--panel-alt); border:1px solid var(--hairline); border-radius:10px; padding:14px 16px; }
+  .result-card .lbl{ font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted-dim); margin-bottom:7px; }
+  .result-card .val{ font-family:'Fraunces',serif; font-size:19px; font-weight:600; letter-spacing:-.01em; }
+  .result-card.highlight{ border-color:var(--gold); background:var(--gold-soft); }
+  .result-card.highlight .val{ color:var(--gold); }
+
+  .wl-remove-btn{
+    background:none; border:1px solid var(--hairline); color:var(--muted-dim); border-radius:6px;
+    width:26px; height:26px; cursor:pointer; font-size:14px; line-height:1; transition:.12s ease;
+  }
+  .wl-remove-btn:hover{ border-color:var(--negative); color:var(--negative); }
+
+  .wl-actions{ display:flex; align-items:center; justify-content:flex-end; gap:8px; }
+  .wl-toggle-btn{
+    background:none; border:1px solid var(--hairline); color:var(--muted); border-radius:100px;
+    padding:5px 12px; font-size:11px; font-weight:600; cursor:pointer; transition:.12s ease;
+    font-family:'Inter',sans-serif; white-space:nowrap;
+  }
+  .wl-toggle-btn:hover{ border-color:var(--gold); color:var(--gold); }
+  .wl-toggle-btn.open{ border-color:var(--gold); color:var(--gold); background:var(--gold-soft); }
+
+  .wl-premises{
+    background:var(--panel-alt); border-top:1px dashed var(--hairline); border-bottom:1px solid var(--hairline);
+    padding:14px 18px 16px;
+  }
+  .wl-premises-title{ font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted-dim); font-weight:600; margin-bottom:10px; }
+  .wl-premises-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:12px 18px; }
+  .wl-premise{ display:flex; flex-direction:column; gap:4px; }
+  .wl-premise .lbl{ font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted-dim); font-weight:600; }
+  .wl-premise .val{ font-family:'IBM Plex Mono',monospace; font-size:13.5px; color:var(--text); font-weight:600; }
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--panel-alt); border:1px solid var(--gold); color:var(--text); font-size:13px;
+    padding:12px 20px; border-radius:10px; opacity:0; transition:.25s ease; z-index:60; pointer-events:none;
+    box-shadow:var(--shadow);
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  @media (max-width:980px){
+    .kpi-row{ grid-template-columns:repeat(2,1fr); }
+    .grid-2{ grid-template-columns:1fr; }
+  }
+  @media (max-width:600px){
+    .page{ padding:0 16px 60px; }
+    .kpi-row{ grid-template-columns:1fr 1fr; }
+    .goal-row{ grid-template-columns:1fr; gap:8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <nav class="page-tabs">
+    <button class="tab-btn active" data-page="principal">Visão Geral</button>
+    <button class="tab-btn" data-page="dashboard">Investimentos</button>
+    <button class="tab-btn" data-page="ativos">Ativos</button>
+    <button class="tab-btn" data-page="acoes">Ações</button>
+    <button class="tab-btn" data-page="fiis">FIIs</button>
+  </nav>
+
+  <!-- ==================== PÁGINA PRINCIPAL (FINANÇAS PESSOAIS) ==================== -->
+  <div id="page-principal" class="page-view">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Finanças Pessoais · Último fechamento: <span id="patrimonioUltimaData">—</span></p>
+        <h1>Visão Geral & Balanço Mensal</h1>
+      </div>
+      <div>
+        <button class="import-trigger" id="btnSyncSheetsPrincipal" title="Buscar dados atualizados do Google Sheets">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          Sincronizar Sheets
+        </button>
+      </div>
+    </header>
+
+    <section class="kpi-row" id="principalKpiRow"></section>
+
+    <section class="grid-2" style="margin-top:16px;">
+      <div class="panel">
+        <h3>Evolução do Patrimônio Total</h3>
+        <p class="panel-sub">Soma mensal de investimentos, caixa e reserva (tbl_Patrimonio)</p>
+        <div class="chart-box"><canvas id="chartPatrimonioEvolucao"></canvas></div>
+      </div>
+      <div class="panel">
+        <h3>Composição do Patrimônio (Último Mês)</h3>
+        <p class="panel-sub">Distribuição entre classes de ativos, caixa e reserva</p>
+        <div class="chart-box"><canvas id="chartPatrimonioComposicao"></canvas></div>
+        <div class="legend-row" id="legendPatrimonioComposicao"></div>
+      </div>
+    </section>
+
+    <section class="grid-2" style="margin-top:16px;">
+      <div class="panel">
+        <h3>Entradas vs. Saídas Mensais</h3>
+        <p class="panel-sub">Fluxo de caixa mensal (tbl_Balanco)</p>
+        <div class="chart-box"><canvas id="chartBalancoMensal"></canvas></div>
+      </div>
+      <div class="panel">
+        <h3>Aportes & Proventos Mensais</h3>
+        <p class="panel-sub">Evolução de aportes e proventos registrados (tbl_Patrimonio)</p>
+        <div class="chart-box"><canvas id="chartAportesProventos"></canvas></div>
+      </div>
+    </section>
+
+    <section class="panel table-panel" style="margin-top:16px;">
+      <h3>Histórico de Balanço Mensal</h3>
+      <p class="panel-sub">Entradas, saídas, saldo do mês e comentários registrados em tbl_Balanco</p>
+      <div class="balanco-scroll">
+        <div class="balanco-grid balanco-head">
+          <div class="bcell">Mês/Ano</div>
+          <div class="bcell">Entradas</div>
+          <div class="bcell">Saídas</div>
+          <div class="bcell">Saldo</div>
+          <div class="bcell">Comentário</div>
+        </div>
+        <div class="balanco-grid" id="balancoTableBody"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== PÁGINA INVESTIMENTOS ==================== -->
+  <div id="page-dashboard" class="page-view" style="display:none;">
+
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Carteira pessoal · Atualizado em <span class="posDateSpan">—</span></p>
+        <h1>Painel de Investimentos</h1>
+      </div>
+      <div>
+        <button class="import-trigger" id="btnSyncSheets" title="Buscar dados atualizados do Google Sheets">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          Sincronizar Sheets
+        </button>
+      </div>
+    </header>
+
+    <section class="kpi-row" id="kpiRow"></section>
+
+    <section class="panel" id="goalsPanel" style="margin:16px 0;">
+      <div>
+        <h3>Metas de alocação</h3>
+        <p class="panel-sub">Carregadas diretamente da aba Metas da planilha</p>
+      </div>
+      <div id="goalsList"></div>
+      <div id="goalsSummary" style="margin-top:12px;"></div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom: 2px;">
+          <h3 style="margin:0;">Alocação por mercado</h3>
+          <button class="clear-filters" id="clearTipo" style="display:none; margin:0; padding:0;">Limpar filtro</button>
+        </div>
+        <div class="chart-box"><canvas id="chartTipo"></canvas></div>
+        <div class="legend-row" id="legendTipo"></div>
+      </div>
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom: 2px;">
+          <h3 style="margin:0;">Alocação por grupo</h3>
+          <button class="clear-filters" id="clearGrupo" style="display:none; margin:0; padding:0;">Limpar filtro</button>
+        </div>
+        <div class="chart-box"><canvas id="chartGrupo"></canvas></div>
+        <div class="legend-row" id="legendGrupo"></div>
+      </div>
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom: 2px;">
+          <h3 style="margin:0;">Alocação por setor</h3>
+          <button class="clear-filters" id="clearSetor" style="display:none; margin:0; padding:0;">Limpar filtro</button>
+        </div>
+        <div class="chart-box"><canvas id="chartSetor"></canvas></div>
+        <div class="legend-row" id="legendSetor"></div>
+      </div>
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom: 2px;">
+          <h3 style="margin:0;">Alocação por ativo</h3>
+          <button class="clear-filters" id="clearAtivo" style="display:none; margin:0; padding:0;">Limpar filtro</button>
+        </div>
+        <div class="chart-box"><canvas id="chartAtivo"></canvas></div>
+        <div class="legend-row" id="legendAtivo"></div>
+      </div>
+    </section>
+
+    <section class="panel" style="margin:16px 0;">
+      <h3>Distribuição da carteira</h3>
+      <div class="chart-box" id="sankeyBox" style="height:580px;"></div>
+    </section>
+
+  </div>
+
+  <div id="page-ativos" class="page-view" style="display:none;">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Carteira pessoal · Atualizado em <span class="posDateSpan">—</span></p>
+        <h1>Ativos</h1>
+        <p class="hero-meta"><span id="posCount">0</span> ativos em carteira · <span id="filtroAtivoNotice">Mostrando todos os ativos</span></p>
+      </div>
+    </header>
+
+    <section class="panel table-panel">
+      <h3>Posição detalhada</h3>
+      <div style="overflow-x:auto;">
+        <div class="dtable">
+          <div id="tableBody"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="page-acoes" class="page-view" style="display:none;">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Gestão de Portfólio</p>
+        <h1>Ações</h1>
+      </div>
+    </header>
+
+    <section class="kpi-row" id="acoesKpiRow" style="margin-top:24px;"></section>
+
+    <section class="panel table-panel" style="margin-top:16px;">
+      <h3>Ações em Carteira</h3>
+      <div style="overflow-x:auto;">
+        <div class="dtable">
+          <div id="acoesCarteiraTableBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel table-panel" style="margin-top:24px;">
+      <h3>Watchlist</h3>
+      <p class="panel-sub">Só entram aqui os ativos calculados na Análise de Ativo, abaixo</p>
+      <div style="overflow-x:auto;">
+        <div class="dtable acoeswl">
+          <div id="acoesWatchlistTableBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top:24px;">
+      <h3>Análise de Ativo</h3>
+      <p class="panel-sub">Modelo de desconto de dividendos (Gordon) sobre o lucro líquido projetado — preencha os campos abaixo</p>
+
+      <div class="analysis-form">
+        <div class="analysis-field">
+          <label for="anTicker">Ticker</label>
+          <input type="text" id="anTicker" placeholder="Ex: BBAS3" style="text-transform:uppercase;">
+        </div>
+        <div class="analysis-field">
+          <label for="anPreco">Preço atual (R$)</label>
+          <input type="number" id="anPreco" step="0.01" placeholder="15,33">
+        </div>
+        <div class="analysis-field">
+          <label for="anAcoes">Nº de ações</label>
+          <input type="number" id="anAcoes" step="1" placeholder="5.730.834.000">
+        </div>
+        <div class="analysis-field">
+          <label for="anLucro">Lucro líquido atual (R$)</label>
+          <input type="number" id="anLucro" step="1" placeholder="22.000.000.000">
+        </div>
+        <div class="analysis-field">
+          <label for="anRoe">ROE (%)</label>
+          <input type="number" id="anRoe" step="0.01" placeholder="12,00">
+        </div>
+        <div class="analysis-field">
+          <label for="anPayout">Payout (%)</label>
+          <input type="number" id="anPayout" step="0.01" placeholder="30,00">
+        </div>
+        <div class="analysis-field">
+          <label for="anDesconto">Taxa de desconto (%)</label>
+          <input type="number" id="anDesconto" step="0.01" placeholder="20,00">
+        </div>
+        <div class="analysis-field">
+          <label for="anGPerp">Cresc. na perpetuidade (%)</label>
+          <input type="number" id="anGPerp" step="0.01" value="2">
+          <div class="hint">Padrão: 2%</div>
+        </div>
+        <div class="analysis-field">
+          <label for="anYieldAlvo">Yield alvo p/ preço teto (%)</label>
+          <input type="number" id="anYieldAlvo" step="0.01" value="6">
+          <div class="hint">Método Bazin — padrão: 6%</div>
+        </div>
+      </div>
+
+      <div class="analysis-actions">
+        <button class="btn-solid" id="btnCalcularAnalise">Calcular</button>
+        <button class="import-trigger" id="btnIncluirWatchlist" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14m-7-7h14"/></svg>
+          Incluir na Watchlist
+        </button>
+        <span id="analiseStatus" style="font-size:12px; color:var(--muted-dim);"></span>
+      </div>
+
+      <div class="analysis-results" id="analiseResultados">
+        <div class="result-grid">
+          <div class="result-card highlight">
+            <div class="lbl">Preço estimado</div>
+            <div class="val num" id="resPrecoEstimado">—</div>
+          </div>
+          <div class="result-card">
+            <div class="lbl">Upside / Downside</div>
+            <div class="val num" id="resUpside">—</div>
+          </div>
+          <div class="result-card highlight">
+            <div class="lbl">Dividendo projetado</div>
+            <div class="val num" id="resDividendo">—</div>
+          </div>
+          <div class="result-card highlight">
+            <div class="lbl">Preço teto projetado</div>
+            <div class="val num" id="resPrecoTeto">—</div>
+          </div>
+          <div class="result-card">
+            <div class="lbl">Taxa de cresc. (ROE × retenção)</div>
+            <div class="val num" id="resCrescimento">—</div>
+          </div>
+          <div class="result-card">
+            <div class="lbl">Valor de mercado estimado</div>
+            <div class="val num" id="resValorMercado">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="page-fiis" class="page-view" style="display:none;">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Gestão de Portfólio · Tiers vindos da planilha</p>
+        <h1>Fundos Imobiliários</h1>
+      </div>
+    </header>
+
+    <section class="panel table-panel" style="margin-top: 24px;">
+      <h3>FIIs em Carteira</h3>
+      <div style="overflow-x:auto;">
+        <div class="dtable">
+          <div id="fiiTableBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel table-panel" style="margin-top:24px;" id="watchlistSection">
+      <h3>Watchlist de FIIs</h3>
+      <p class="panel-sub">Carregada automaticamente da aba WatchList da planilha (categoria FIIs)</p>
+      <div style="overflow-x:auto;">
+        <div class="dtable">
+          <div id="watchlistTableBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-2" style="margin-top: 24px;">
+      <div class="panel">
+        <h3 style="margin:0 0 2px;">Ativos (Carteira Atual)</h3>
+        <p class="panel-sub">Distribuição financeira real hoje</p>
+        <div class="chart-box"><canvas id="chartFiiAtivoAtual"></canvas></div>
+        <div class="legend-row" id="legendFiiAtivoAtual"></div>
+      </div>
+      <div class="panel" style="border-color: var(--gold-soft);">
+        <h3 style="margin:0 0 2px; color: var(--gold);">Ativos (Simulação)</h3>
+        <p class="panel-sub">Alvo ideal (Carteira + Watchlist)</p>
+        <div class="chart-box"><canvas id="chartFiiAtivoSim"></canvas></div>
+        <div class="legend-row" id="legendFiiAtivoSim"></div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin:0 0 2px;">Setores (Carteira Atual)</h3>
+        <p class="panel-sub">Distribuição financeira real hoje</p>
+        <div class="chart-box"><canvas id="chartFiiSetorAtual"></canvas></div>
+        <div class="legend-row" id="legendFiiSetorAtual"></div>
+      </div>
+      <div class="panel" style="border-color: var(--gold-soft);">
+        <h3 style="margin:0 0 2px; color: var(--gold);">Setores (Simulação)</h3>
+        <p class="panel-sub">Alvo ideal (Carteira + Watchlist)</p>
+        <div class="chart-box"><canvas id="chartFiiSetorSim"></canvas></div>
+        <div class="legend-row" id="legendFiiSetorSim"></div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin:0 0 2px;">Tiers (Carteira Atual)</h3>
+        <p class="panel-sub">Distribuição financeira real hoje</p>
+        <div class="chart-box"><canvas id="chartFiiTierAtual"></canvas></div>
+        <div class="legend-row" id="legendFiiTierAtual"></div>
+      </div>
+      <div class="panel" style="border-color: var(--gold-soft);">
+        <h3 style="margin:0 0 2px; color: var(--gold);">Tiers (Simulação)</h3>
+        <p class="panel-sub">Alvo ideal (Carteira + Watchlist)</p>
+        <div class="chart-box"><canvas id="chartFiiTierSim"></canvas></div>
+        <div class="legend-row" id="legendFiiTierSim"></div>
+      </div>
+    </section>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const URL_BANCO_SHEETS = 'https://script.google.com/macros/s/AKfycbw3Kxlt8FQifEsMWg7zvG9p3csNCn7ksnn_UgvKqgg-2LLbn_nuuVK6f1XQyGvavlwihA/exec';
+
+let rawData = [];
+let sheetWatchlist = [];
+let goals = {};
+let patrimonioRows = [];
+let balancoRows = [];
+let positionDate = '—';
+let activeTipos = new Set();
+let activeGrupos = new Set();
+let activeSetores = new Set();
+let activeAtivos = new Set();
+let sortKey = 'pctPatrimonio';
+let sortDir = -1;
+let charts = {};
+
+const ACOES_WATCHLIST_STORAGE_KEY = 'carteira_acoes_watchlist_v1';
+function loadAcoesWatchlist(){
+  try{
+    const raw = localStorage.getItem(ACOES_WATCHLIST_STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return [];
+}
+function saveAcoesWatchlist(){
+  try{ localStorage.setItem(ACOES_WATCHLIST_STORAGE_KEY, JSON.stringify(acoesWatchlist)); }catch(e){}
+}
+let acoesWatchlist = loadAcoesWatchlist();
+let ultimaAnaliseAcao = null;
+
+const CACHE_STORAGE_KEY = 'carteira_sheets_cache_v3';
+function saveCacheToStorage(carteira, watchlist, metas, patrimonio, balanco, dateLabel){
+  try{
+    localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify({
+      carteira, watchlist, metas, patrimonio, balanco, positionDate: dateLabel
+    }));
+  }catch(e){}
+}
+function loadCacheFromStorage(){
+  try{
+    const raw = localStorage.getItem(CACHE_STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return null;
+}
+
+const GROUP_COLORS = { 'Ações':'#C9A24B', 'Fundo Imobiliário':'#4FB6C7', 'ETF USA':'#8B7FD1', 'Criptomoeda':'#E08E45' };
+const GROUP_ORDER = ['Ações', 'Fundo Imobiliário', 'ETF USA', 'Criptomoeda'];
+const SECTOR_PALETTE = ['#C9A24B','#4FB6C7','#8B7FD1','#E08E45','#6FA8DC','#D46A6A','#7FC8A9','#B08BC7','#E0C15A','#5D9C8F'];
+const TIPO_COLORS = { 'Brasil':'#C9A24B', 'Exterior':'#8B7FD1' };
+
+const fmtBRL = (v) => (Number(v) || 0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+const fmtNum = (v, d=2) => (Number(v) || 0).toLocaleString('pt-BR', {minimumFractionDigits:d, maximumFractionDigits:d});
+const fmtPct = (v) => (v>=0?'+':'') + fmtNum(v) + '%';
+
+function ordenarGrupos(gruposPresentes){
+  const presentes = gruposPresentes instanceof Set ? gruposPresentes : new Set(gruposPresentes);
+  const extras = [...presentes].filter(g => !GROUP_ORDER.includes(g)).sort();
+  return [
+    ...GROUP_ORDER.filter(g => presentes.has(g)),
+    ...extras
+  ];
+}
+
+function gruposParaMetas(){
+  const gruposNaBase = new Set([...rawData.map(d => d.grupo), ...Object.keys(goals || {})]);
+  const extras = [...gruposNaBase].filter(g => !GROUP_ORDER.includes(g)).sort();
+  return [...GROUP_ORDER, ...extras];
+}
+
+function normalizarMercado(tipoBruto, grupo){
+  const t = String(tipoBruto || '').trim();
+  if (t === 'Brasil' || t === 'Exterior') return t;
+  if (t === 'Bovespa') return 'Brasil';
+  if (t === 'Bolsa US' || t === 'Criptomoeda') return 'Exterior';
+  if (grupo === 'ETF USA' || grupo === 'Criptomoeda') return 'Exterior';
+  return 'Brasil';
+}
+
+function enrich(data){
+  const totalAtualGeral = data.reduce((s,d)=>s+d.totalAtual,0);
+  return data.map(d=>({
+    ...d,
+    tipo: normalizarMercado(d.tipo, d.grupo),
+    tier: d.tier ? String(d.tier).trim() : '',
+    pctPatrimonio: totalAtualGeral !== 0 ? (d.totalAtual/totalAtualGeral)*100 : 0
+  }));
+}
+
+function loadData(data, dateLabel, watchlistItems, metasObj, patRows, balRows){
+  rawData = enrich(Array.isArray(data) ? data : []);
+  if(Array.isArray(watchlistItems)) sheetWatchlist = watchlistItems;
+  if(metasObj && typeof metasObj === 'object') goals = metasObj;
+  if(Array.isArray(patRows)) patrimonioRows = patRows;
+  if(Array.isArray(balRows)) balancoRows = balRows;
+  positionDate = dateLabel || positionDate;
+
+  saveCacheToStorage(
+    rawData.map(d => ({
+      ativo: d.ativo, tipo: d.tipo, setor: d.setor, grupo: d.grupo,
+      tier: d.tier || '', qtd: d.qtd, precoAtual: d.precoAtual, totalAtual: d.totalAtual
+    })),
+    sheetWatchlist,
+    goals,
+    patrimonioRows,
+    balancoRows,
+    positionDate
+  );
+
+  activeTipos = new Set();
+  activeGrupos = new Set();
+  activeSetores = new Set();
+  activeAtivos = new Set();
+
+  document.querySelectorAll('.posDateSpan').forEach(el => el.textContent = positionDate);
+
+  buildGoalsPanel();
+  renderAll();
+}
+
+function filtered(){
+  return rawData.filter(d=>{
+    if(activeTipos.size && !activeTipos.has(d.tipo)) return false;
+    if(activeGrupos.size && !activeGrupos.has(d.grupo)) return false;
+    if(activeSetores.size && !activeSetores.has(d.setor)) return false;
+    if(activeAtivos.size && !activeAtivos.has(d.ativo)) return false;
+    return true;
+  });
+}
+
+function toggleSet(set, val){ set.has(val) ? set.delete(val) : set.add(val); }
+
+document.getElementById('clearTipo').onclick = () => { activeTipos.clear(); renderAll(); };
+document.getElementById('clearGrupo').onclick = () => { activeGrupos.clear(); renderAll(); };
+document.getElementById('clearSetor').onclick = () => { activeSetores.clear(); renderAll(); };
+document.getElementById('clearAtivo').onclick = () => { activeAtivos.clear(); renderAll(); };
+
+/* ==================== PÁGINA PRINCIPAL (PATRIMÔNIO & BALANÇO) ==================== */
+function totalPatrimonioLinha(row){
+  return (Number(row.acoes)||0) + (Number(row.fiis)||0) + (Number(row.exterior)||0) +
+         (Number(row.bitcoin)||0) + (Number(row.caixa)||0) + (Number(row.reserva)||0);
+}
+
+function renderPrincipalPage(){
+  const ultimoPat = patrimonioRows.length ? patrimonioRows[patrimonioRows.length - 1] : null;
+  const penultimoPat = patrimonioRows.length > 1 ? patrimonioRows[patrimonioRows.length - 2] : null;
+
+  const ultimaDataEl = document.getElementById('patrimonioUltimaData');
+  if (ultimaDataEl) ultimaDataEl.textContent = ultimoPat ? ultimoPat.mesAno : positionDate;
+
+  const patAtual = ultimoPat ? totalPatrimonioLinha(ultimoPat) : rawData.reduce((s,d)=>s+d.totalAtual,0);
+  const patAnterior = penultimoPat ? totalPatrimonioLinha(penultimoPat) : 0;
+  const deltaPat = patAnterior > 0 ? ((patAtual / patAnterior - 1) * 100) : 0;
+
+  const ultimoBal = balancoRows.length ? balancoRows[balancoRows.length - 1] : null;
+  const entradasUlt = ultimoBal ? (Number(ultimoBal.entradas)||0) : 0;
+  const saidasUlt = ultimoBal ? (Number(ultimoBal.saidas)||0) : 0;
+  const saldoUlt = entradasUlt - saidasUlt;
+
+  const totalInvestidoCarteira = rawData.reduce((s,d)=>s+d.totalAtual,0);
+  const reservaAtual = ultimoPat ? (Number(ultimoPat.reserva)||0) : 0;
+  const caixaAtual = ultimoPat ? (Number(ultimoPat.caixa)||0) : 0;
+
+  const kpis = [
+    {
+      lbl: 'Patrimônio Total',
+      val: fmtBRL(patAtual),
+      sub: penultimoPat ? `<span class="${deltaPat>=0?'pos':'neg'}">${fmtPct(deltaPat)} vs ${penultimoPat.mesAno}</span>` : 'Base consolidada'
+    },
+    {
+      lbl: `Saídas (${ultimoBal ? ultimoBal.mesAno : 'Último mês'})`,
+      val: fmtBRL(saidasUlt),
+      sub: ultimoBal ? `Entradas: ${fmtBRL(entradasUlt)}` : 'Sem dados de balanço'
+    },
+    {
+      lbl: `Saldo Mensal (${ultimoBal ? ultimoBal.mesAno : 'Último mês'})`,
+      val: fmtBRL(saldoUlt),
+      sub: `<span class="${saldoUlt>=0?'pos':'neg'}">${saldoUlt>=0?'Superávit no mês':'Déficit no mês'}</span>`
+    },
+    {
+      lbl: 'Investimentos & Reserva',
+      val: fmtBRL(totalInvestidoCarteira || ((ultimoPat ? (Number(ultimoPat.acoes)||0)+(Number(ultimoPat.fiis)||0)+(Number(ultimoPat.exterior)||0)+(Number(ultimoPat.bitcoin)||0) : 0))),
+      sub: `Reserva: ${fmtBRL(reservaAtual)} · Caixa: ${fmtBRL(caixaAtual)}`
+    }
+  ];
+
+  document.getElementById('principalKpiRow').innerHTML = kpis.map(k => `
+    <div class="kpi">
+      <div class="lbl">${k.lbl}</div>
+      <div class="val num">${k.val}</div>
+      <div class="sub">${k.sub}</div>
+    </div>
+  `).join('');
+
+  renderPatrimonioEvolucaoChart();
+  renderPatrimonioComposicaoChart(ultimoPat);
+  renderBalancoMensalChart();
+  renderAportesProventosChart();
+  renderBalancoTable();
+}
+
+function renderPatrimonioEvolucaoChart(){
+  destroyChart('patEvolucao');
+  const ctx = document.getElementById('chartPatrimonioEvolucao');
+  if (!ctx) return;
+
+  const labels = patrimonioRows.map(r => r.mesAno);
+  const values = patrimonioRows.map(r => totalPatrimonioLinha(r));
+
+  charts.patEvolucao = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Patrimônio Total',
+        data: values,
+        borderColor: '#C9A24B',
+        backgroundColor: 'rgba(201,162,75,0.14)',
+        fill: true,
+        tension: 0.25,
+        pointRadius: 1.5,
+        borderWidth: 2.2
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (c) => ` ${fmtBRL(c.parsed.y)}` } }
+      },
+      scales: {
+        x: { ticks: { color: '#8B98B3', maxTicksLimit: 10 }, grid: { color: 'rgba(38,49,74,0.35)' } },
+        y: { ticks: { color: '#8B98B3', callback: (v) => 'R$ ' + (v/1000).toFixed(0) + 'k' }, grid: { color: 'rgba(38,49,74,0.35)' } }
+      }
+    }
+  });
+}
+
+function renderPatrimonioComposicaoChart(ultimoPat){
+  destroyChart('patComposicao');
+  const ctx = document.getElementById('chartPatrimonioComposicao');
+  if (!ctx) return;
+
+  const items = ultimoPat ? [
+    { label: 'Ações', val: Number(ultimoPat.acoes)||0, color: '#C9A24B' },
+    { label: 'FIIs', val: Number(ultimoPat.fiis)||0, color: '#4FB6C7' },
+    { label: 'Exterior', val: Number(ultimoPat.exterior)||0, color: '#8B7FD1' },
+    { label: 'Bitcoin', val: Number(ultimoPat.bitcoin)||0, color: '#E08E45' },
+    { label: 'Caixa', val: Number(ultimoPat.caixa)||0, color: '#7FC8A9' },
+    { label: 'Reserva', val: Number(ultimoPat.reserva)||0, color: '#6FA8DC' }
+  ].filter(i => i.val > 0) : [];
+
+  const labels = items.map(i => i.label);
+  const values = items.map(i => i.val);
+  const colors = items.map(i => i.color);
+  const total = values.reduce((a,b) => a+b, 0);
+
+  charts.patComposicao = new Chart(ctx, {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data: values, backgroundColor: colors, borderColor: '#121B2C', borderWidth: 3, hoverOffset: 6 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '66%',
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (c) => ` ${c.label}: ${fmtBRL(c.parsed)} (${total ? (c.parsed/total*100).toFixed(1) : 0}%)` } }
+      }
+    }
+  });
+
+  document.getElementById('legendPatrimonioComposicao').innerHTML = items.map(i => `
+    <div class="li"><span class="dot" style="background:${i.color}"></span>${i.label} · ${total ? (i.val/total*100).toFixed(1) : 0}%</div>
+  `).join('') || '<span style="color:var(--muted-dim)">Sem dados de patrimônio</span>';
+}
+
+function renderBalancoMensalChart(){
+  destroyChart('balMensal');
+  const ctx = document.getElementById('chartBalancoMensal');
+  if (!ctx) return;
+
+  const labels = balancoRows.map(r => r.mesAno);
+  const entradas = balancoRows.map(r => Number(r.entradas)||0);
+  const saidas = balancoRows.map(r => Number(r.saidas)||0);
+
+  charts.balMensal = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Entradas', data: entradas, backgroundColor: 'rgba(52,199,123,0.75)', borderRadius: 3 },
+        { label: 'Saídas', data: saidas, backgroundColor: 'rgba(240,89,75,0.75)', borderRadius: 3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: '#8B98B3', font: { size: 11 } } },
+        tooltip: { callbacks: { label: (c) => ` ${c.dataset.label}: ${fmtBRL(c.parsed.y)}` } }
+      },
+      scales: {
+        x: { ticks: { color: '#8B98B3', maxTicksLimit: 10 }, grid: { color: 'rgba(38,49,74,0.35)' } },
+        y: { ticks: { color: '#8B98B3', callback: (v) => 'R$ ' + fmtNum(v, 0) }, grid: { color: 'rgba(38,49,74,0.35)' } }
+      }
+    }
+  });
+}
+
+function renderAportesProventosChart(){
+  destroyChart('aportesProv');
+  const ctx = document.getElementById('chartAportesProventos');
+  if (!ctx) return;
+
+  const labels = patrimonioRows.map(r => r.mesAno);
+  const aportes = patrimonioRows.map(r => Number(r.aportes)||0);
+  const proventos = patrimonioRows.map(r => Number(r.proventos)||0);
+
+  charts.aportesProv = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Aportes', data: aportes, backgroundColor: 'rgba(79,182,199,0.75)', borderRadius: 3 },
+        { label: 'Proventos', data: proventos, backgroundColor: 'rgba(201,162,75,0.85)', borderRadius: 3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: '#8B98B3', font: { size: 11 } } },
+        tooltip: { callbacks: { label: (c) => ` ${c.dataset.label}: ${fmtBRL(c.parsed.y)}` } }
+      },
+      scales: {
+        x: { ticks: { color: '#8B98B3', maxTicksLimit: 10 }, grid: { color: 'rgba(38,49,74,0.35)' } },
+        y: { ticks: { color: '#8B98B3', callback: (v) => 'R$ ' + fmtNum(v, 0) }, grid: { color: 'rgba(38,49,74,0.35)' } }
+      }
+    }
+  });
+}
+
+function renderBalancoTable(){
+  const body = document.getElementById('balancoTableBody');
+  if (!body) return;
+  if (!balancoRows.length){
+    body.innerHTML = `<div class="empty-table" style="grid-column:1/-1;">Nenhum registro em tbl_Balanco</div>`;
+    return;
+  }
+
+  const invertido = [...balancoRows].reverse();
+  body.innerHTML = invertido.map(r => {
+    const ent = Number(r.entradas)||0;
+    const sai = Number(r.saidas)||0;
+    const saldo = ent - sai;
+    return `
+      <div class="balanco-row" style="grid-column:1/-1; display:grid; grid-template-columns:95px 125px 125px 125px minmax(180px,1fr); align-items:center;">
+        <div class="bcell">${r.mesAno}</div>
+        <div class="bcell pos">${fmtBRL(ent)}</div>
+        <div class="bcell neg">${fmtBRL(sai)}</div>
+        <div class="bcell ${saldo>=0?'pos':'neg'}">${fmtBRL(saldo)}</div>
+        <div class="bcell">${r.comentario || ''}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ==================== METAS & FIIs & AÇÕES ==================== */
+function buildGoalsPanel(){
+  const totalAtual = rawData.reduce((s,d)=>s+d.totalAtual,0);
+  const grupos = gruposParaMetas();
+  const list = document.getElementById('goalsList');
+
+  list.innerHTML = grupos.map(g=>{
+    const atualValue = rawData.filter(d=>d.grupo===g).reduce((s,d)=>s+d.totalAtual,0);
+    const atualPct = totalAtual ? (atualValue/totalAtual*100) : 0;
+    const metaPct = goals[g];
+    const hasMeta = metaPct !== undefined && !isNaN(metaPct);
+
+    const markerHtml = hasMeta
+      ? `<div class="goal-marker" style="left:${Math.min(Math.max(metaPct,0),100)}%;" title="Meta: ${fmtNum(metaPct,1)}%"></div>`
+      : '';
+
+    let captionHtml = '';
+    if (hasMeta) {
+      const metaValor = (metaPct / 100) * totalAtual;
+      const diffValor = atualValue - metaValor;
+      let diffTxt = fmtBRL(Math.abs(diffValor));
+      if (diffValor > 0.01) diffTxt = `▼ ${diffTxt}`;
+      else if (diffValor < -0.01) diffTxt = `▲ ${diffTxt}`;
+      else diffTxt = `✓ Na meta`;
+
+      captionHtml = `
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:2px;">
+          <span><b style="color:var(--text);">${fmtNum(atualPct,1)}%</b> da carteira</span>
+          <span style="color:var(--hairline);">|</span>
+          <span>Atual: <b style="color:var(--text); font-family:'IBM Plex Mono',monospace;">${fmtBRL(atualValue)}</b></span>
+          <span>Meta: <b style="color:var(--text); font-family:'IBM Plex Mono',monospace;">${fmtBRL(metaValor)}</b></span>
+          <span>Ajuste: <b style="color:var(--text); font-family:'IBM Plex Mono',monospace;">${diffTxt}</b></span>
+        </div>`;
+    } else {
+      captionHtml = `
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:2px;">
+          <span><b style="color:var(--text);">${fmtNum(atualPct,1)}%</b> da carteira</span>
+          <span style="color:var(--hairline);">|</span>
+          <span>Atual: <b style="color:var(--text); font-family:'IBM Plex Mono',monospace;">${fmtBRL(atualValue)}</b></span>
+          <span>· Sem meta cadastrada na aba Metas</span>
+        </div>`;
+    }
+
+    return `
+    <div class="goal-row">
+      <span class="goal-name"><span class="dot" style="background:${GROUP_COLORS[g]||'#888'}"></span>${g}</span>
+      <div>
+        <div class="goal-bar-track">
+          <div class="goal-bar-fill" style="width:${Math.min(atualPct,100)}%; background:${GROUP_COLORS[g]||'#888'};"></div>
+          ${markerHtml}
+        </div>
+        <div class="goal-bar-caption num">${captionHtml}</div>
+      </div>
+      <div class="goal-target-badge">${hasMeta ? fmtNum(metaPct, 1) + '%' : '—'}</div>
+    </div>`;
+  }).join('');
+
+  updateGoalsSummary();
+}
+
+function updateGoalsSummary(){
+  const summary = document.getElementById('goalsSummary');
+  const grupos = gruposParaMetas();
+  const filled = grupos.filter(g => goals[g] !== undefined && !isNaN(goals[g]));
+  if(!filled.length){
+    summary.innerHTML = '<span style="color:var(--muted-dim); font-size:12px;">Sincronize com o Google Sheets para carregar as metas da aba Metas.</span>';
+    return;
+  }
+  const sum = filled.reduce((s,g)=>s+goals[g],0);
+  let msg = `Total das metas na planilha: <span class="num" style="color:var(--text);">${fmtNum(sum,1)}%</span>`;
+  const diff = 100 - sum;
+  if(Math.abs(diff) > 0.5){
+    msg += diff > 0
+      ? ` — faltam <span class="num">${fmtNum(diff,1)}pp</span> para fechar 100%`
+      : ` — <span class="num">${fmtNum(Math.abs(diff),1)}pp</span> acima de 100%`;
+  } else {
+    msg += ' — soma fecha em 100% ✓';
+  }
+  summary.innerHTML = `<span style="font-size:12.5px; color:var(--muted);">${msg}</span>`;
+}
+
+function getFiiWatchlistItems(){
+  return (sheetWatchlist || []).filter(item => item.grupo === 'Fundo Imobiliário');
+}
+
+function renderFiiCharts(data) {
+  const fiis = data.filter(d => d.grupo === 'Fundo Imobiliário');
+  const fiiWl = getFiiWatchlistItems();
+  const totalFIIs = fiis.reduce((sum, d) => sum + d.totalAtual, 0);
+  const pesosTier = { 'Tier 1': 4, 'Tier 2': 3, 'Tier 3': 2, 'Tier 4': 1 };
+
+  let totalPontosCarteira = 0;
+  fiis.forEach(d => {
+    if (pesosTier[d.tier]) totalPontosCarteira += pesosTier[d.tier];
+  });
+  fiiWl.forEach(w => {
+    if (pesosTier[w.tier]) totalPontosCarteira += pesosTier[w.tier];
+  });
+
+  const mapAtivoAtual = {}; const mapSetorAtual = {}; const mapTierAtual = {};
+  fiis.forEach(d => {
+    mapAtivoAtual[d.ativo] = (mapAtivoAtual[d.ativo] || 0) + d.totalAtual;
+    mapSetorAtual[d.setor] = (mapSetorAtual[d.setor] || 0) + d.totalAtual;
+    const tier = d.tier || 'Sem Tier';
+    mapTierAtual[tier] = (mapTierAtual[tier] || 0) + d.totalAtual;
+  });
+
+  const mapAtivoSim = {}; const mapSetorSim = {}; const mapTierSim = {};
+  const processSim = (ativo, setor, tier) => {
+    if (tier && pesosTier[tier] && totalPontosCarteira > 0) {
+      const pct = pesosTier[tier] / totalPontosCarteira;
+      const valorAlvo = totalFIIs * pct;
+      mapAtivoSim[ativo] = (mapAtivoSim[ativo] || 0) + valorAlvo;
+      mapSetorSim[setor] = (mapSetorSim[setor] || 0) + valorAlvo;
+      mapTierSim[tier] = (mapTierSim[tier] || 0) + valorAlvo;
+    }
+  };
+
+  fiis.forEach(d => processSim(d.ativo, d.setor, d.tier));
+  fiiWl.forEach(w => processSim(w.ativo, w.setor || 'Não definido', w.tier));
+
+  const draw = (id, map, colorType) => {
+    destroyChart(id);
+    const labels = Object.keys(map).sort((a,b) => map[b] - map[a]);
+    const values = labels.map(l => map[l]);
+
+    let colors;
+    if (colorType === 'tier') {
+      const tierColors = { 'Tier 1':'#C9A24B', 'Tier 2':'#4FB6C7', 'Tier 3':'#8B7FD1', 'Tier 4':'#E08E45', 'Sem Tier':'#5D6883' };
+      colors = labels.map(l => tierColors[l] || '#888');
+    } else {
+      colors = labels.map((l,i) => SECTOR_PALETTE[i % SECTOR_PALETTE.length]);
+    }
+
+    const ctx = document.getElementById('chart' + id);
+    if(!ctx) return;
+
+    charts[id] = new Chart(ctx, {
+      type:'doughnut',
+      data:{ labels, datasets:[{ data:values, backgroundColor:colors, borderColor:'#121B2C', borderWidth:3, hoverOffset:6 }] },
+      options:{
+        responsive:true, maintainAspectRatio:false, cutout:'68%',
+        plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=> ` ${c.label}: ${fmtBRL(c.parsed)} (${(c.parsed/values.reduce((a,b)=>a+b,0)*100).toFixed(1)}%)` } } }
+      }
+    });
+
+    const total = values.reduce((a,b) => a+b, 0);
+    document.getElementById('legend' + id).innerHTML = labels.map((l,i)=>`
+      <div class="li"><span class="dot" style="background:${colors[i]}"></span>${l} · ${total ? (values[i]/total*100).toFixed(1) : 0}%</div>
+    `).join('') || '<span style="color:var(--muted-dim)">Preencha a coluna Tier na planilha para ver a simulação</span>';
+  };
+
+  draw('FiiAtivoAtual', mapAtivoAtual, 'ativo');
+  draw('FiiAtivoSim', mapAtivoSim, 'ativo');
+  draw('FiiSetorAtual', mapSetorAtual, 'setor');
+  draw('FiiSetorSim', mapSetorSim, 'setor');
+  draw('FiiTierAtual', mapTierAtual, 'tier');
+  draw('FiiTierSim', mapTierSim, 'tier');
+}
+
+function renderFiiTable(data) {
+  const body = document.getElementById('fiiTableBody');
+  const wlBody = document.getElementById('watchlistTableBody');
+
+  const fiis = data.filter(d => d.grupo === 'Fundo Imobiliário').sort((a,b) => b.totalAtual - a.totalAtual);
+  const fiiWl = getFiiWatchlistItems();
+  const totalFIIs = fiis.reduce((sum, d) => sum + d.totalAtual, 0);
+  const pesosTier = { 'Tier 1': 4, 'Tier 2': 3, 'Tier 3': 2, 'Tier 4': 1 };
+  const contagemTiers = { 'Tier 1': 0, 'Tier 2': 0, 'Tier 3': 0, 'Tier 4': 0 };
+  let totalPontosCarteira = 0;
+
+  fiis.forEach(d => {
+    if (pesosTier[d.tier] !== undefined) { contagemTiers[d.tier]++; totalPontosCarteira += pesosTier[d.tier]; }
+  });
+  fiiWl.forEach(w => {
+    if (pesosTier[w.tier] !== undefined) { contagemTiers[w.tier]++; totalPontosCarteira += pesosTier[w.tier]; }
+  });
+
+  const somaAtualPorTier = { 'Tier 1': 0, 'Tier 2': 0, 'Tier 3': 0, 'Tier 4': 0 };
+  fiis.forEach(d => {
+    if (somaAtualPorTier[d.tier] !== undefined) { somaAtualPorTier[d.tier] += d.totalAtual; }
+  });
+
+  const gridCarteira = "minmax(80px, 1fr) minmax(160px, 2fr) minmax(90px, 0.9fr) minmax(90px, 0.9fr) minmax(100px, 1fr) minmax(90px, 0.9fr) minmax(110px, 1fr) minmax(140px, 1.3fr) minmax(130px, 1.2fr)";
+  const headerCarteira = `
+    <div class="dtable-head" style="grid-template-columns: ${gridCarteira};">
+      <div class="dcell" style="text-align:left;">Ativo</div>
+      <div class="dcell" style="text-align:left;">Setor</div>
+      <div class="dcell" style="text-align:center;">Tier</div>
+      <div class="dcell">Tier (%)</div>
+      <div class="dcell">Atual (R$)</div>
+      <div class="dcell">Atual (%)</div>
+      <div class="dcell">Meta Tier (%)</div>
+      <div class="dcell">Meta Ativo (R$)</div>
+      <div class="dcell">Meta Ativo (%)</div>
+    </div>
+  `;
+
+  const rowsCarteira = fiis.map(d => {
+    const tierSelecionado = d.tier;
+    let txtMetaTierPct = '-', txtMetaAtivoPct = '-', txtMetaAtivoBrl = '-';
+    let valorAlvoBrl = 0;
+    let corMetaAtivoBrl = 'var(--muted-dim)';
+    const txtAtualPct = totalFIIs > 0 ? fmtNum(d.totalAtual / totalFIIs * 100, 1) + '%' : '-';
+    const txtTierAtualPct = (tierSelecionado && somaAtualPorTier[tierSelecionado] !== undefined && totalFIIs > 0)
+      ? fmtNum(somaAtualPorTier[tierSelecionado] / totalFIIs * 100, 1) + '%'
+      : '-';
+
+    if (tierSelecionado && pesosTier[tierSelecionado] !== undefined && totalPontosCarteira > 0) {
+      const pesoDesteAtivo = pesosTier[tierSelecionado];
+      const pctAtivo = pesoDesteAtivo / totalPontosCarteira;
+      const pctTierSoma = pctAtivo * contagemTiers[tierSelecionado];
+      valorAlvoBrl = totalFIIs * pctAtivo;
+
+      txtMetaTierPct = fmtNum(pctTierSoma * 100, 1) + '%';
+      txtMetaAtivoPct = fmtNum(pctAtivo * 100, 1) + '%';
+      txtMetaAtivoBrl = fmtBRL(valorAlvoBrl);
+
+      if (valorAlvoBrl > 0) {
+        const razaoAtualMeta = d.totalAtual / valorAlvoBrl;
+        if (razaoAtualMeta >= 2) corMetaAtivoBrl = 'var(--negative)';
+        else if (razaoAtualMeta <= 0.5) corMetaAtivoBrl = 'var(--positive)';
+        else corMetaAtivoBrl = 'var(--text)';
+      }
+    }
+
+    return `
+      <div class="drow" style="grid-template-columns: ${gridCarteira};">
+        <div class="dcell ativo-cell" style="text-align:left;">${d.ativo}</div>
+        <div class="dcell" style="text-align:left;">${d.setor}</div>
+        <div class="dcell" style="text-align:center;"><span class="tier-badge">${tierSelecionado || '—'}</span></div>
+        <div class="dcell num" style="color:var(--muted); font-weight: 500;">${txtTierAtualPct}</div>
+        <div class="dcell">${fmtBRL(d.totalAtual)}</div>
+        <div class="dcell num" style="color:var(--muted); font-weight: 500;">${txtAtualPct}</div>
+        <div class="dcell num" style="color:var(--muted); font-weight: 500;">${txtMetaTierPct}</div>
+        <div class="dcell num" style="color:${corMetaAtivoBrl}; font-weight: 600;">${txtMetaAtivoBrl}</div>
+        <div class="dcell num" style="color:var(--muted); font-weight: 500;">${txtMetaAtivoPct}</div>
+      </div>
+    `;
+  }).join('');
+  body.innerHTML = fiis.length ? headerCarteira + rowsCarteira : `<div class="empty-table">Nenhum Fundo Imobiliário na carteira</div>`;
+
+  const headerWatchlist = `
+    <div class="dtable-head" style="grid-template-columns: ${gridCarteira};">
+      <div class="dcell" style="text-align:left;">Ativo</div>
+      <div class="dcell" style="text-align:left;">Setor</div>
+      <div class="dcell" style="text-align:center;">Tier</div>
+      <div class="dcell" style="text-align:center;"><span style="opacity:0.3">-</span></div>
+      <div class="dcell" style="text-align:center;"><span style="opacity:0.3">-</span></div>
+      <div class="dcell" style="text-align:center;"><span style="opacity:0.3">-</span></div>
+      <div class="dcell">Meta Tier (%)</div>
+      <div class="dcell">Meta Ativo (R$)</div>
+      <div class="dcell">Meta Ativo (%)</div>
+    </div>
+  `;
+
+  const rowsWatchlist = fiiWl.map(w => {
+    const tierSelecionado = w.tier;
+    let txtMetaTierPct = '-', txtMetaAtivoPct = '-', txtMetaAtivoBrl = '-';
+
+    if (tierSelecionado && pesosTier[tierSelecionado] !== undefined && totalPontosCarteira > 0) {
+      const pesoDesteAtivo = pesosTier[tierSelecionado];
+      const pctAtivo = pesoDesteAtivo / totalPontosCarteira;
+      const pctTierSoma = pctAtivo * contagemTiers[tierSelecionado];
+      const valorAlvoBrl = totalFIIs * pctAtivo;
+
+      txtMetaTierPct = fmtNum(pctTierSoma * 100, 1) + '%';
+      txtMetaAtivoPct = fmtNum(pctAtivo * 100, 1) + '%';
+      txtMetaAtivoBrl = fmtBRL(valorAlvoBrl);
+    }
+
+    return `
+      <div class="drow" style="grid-template-columns: ${gridCarteira};">
+        <div class="dcell ativo-cell" style="text-align:left;">${w.ativo}</div>
+        <div class="dcell" style="text-align:left;">${w.setor}</div>
+        <div class="dcell" style="text-align:center;"><span class="tier-badge">${tierSelecionado || '—'}</span></div>
+        <div class="dcell" style="text-align:center; color:var(--muted-dim); font-size: 10px;">-</div>
+        <div class="dcell" style="text-align:center; color:var(--muted-dim); font-size: 10px;">-</div>
+        <div class="dcell" style="text-align:center; color:var(--muted-dim); font-size: 10px;">-</div>
+        <div class="dcell num" style="color:var(--muted); font-weight: 500;">${txtMetaTierPct}</div>
+        <div class="dcell num" style="color:var(--gold); font-weight: 600;">${txtMetaAtivoBrl}</div>
+        <div class="dcell num" style="color:var(--muted); font-weight: 500;">${txtMetaAtivoPct}</div>
+      </div>
+    `;
+  }).join('');
+
+  wlBody.innerHTML = fiiWl.length ? headerWatchlist + rowsWatchlist : `<div class="empty-table">Nenhum FII encontrado na aba WatchList da planilha.</div>`;
+
+  renderFiiCharts(data);
+}
+
+function renderAcoesKpis(data){
+  const row = document.getElementById('acoesKpiRow');
+  if(!row) return;
+  const acoes = data.filter(d=>d.grupo==='Ações');
+  const totalAtual = acoes.reduce((s,d)=>s+d.totalAtual,0);
+  const totalGeral = data.reduce((s,d)=>s+d.totalAtual,0);
+  const pctCarteira = totalGeral ? (totalAtual/totalGeral*100) : 0;
+
+  const kpis = [
+    {lbl:'Ações em carteira', val: acoes.length},
+    {lbl:'Valor atual', val: fmtBRL(totalAtual)},
+    {lbl:'% da carteira', val: fmtNum(pctCarteira,1)+'%'},
+  ];
+  row.innerHTML = kpis.map(k=>`
+    <div class="kpi">
+      <div class="lbl">${k.lbl}</div>
+      <div class="val num">${k.val}</div>
+    </div>
+  `).join('');
+}
+
+function renderAcoesCarteiraTable(data){
+  const body = document.getElementById('acoesCarteiraTableBody');
+  if(!body) return;
+  const acoes = data.filter(d=>d.grupo==='Ações');
+  if(!acoes.length){
+    body.innerHTML = `<div class="empty-table">Nenhuma ação na carteira no momento</div>`;
+    return;
+  }
+  const subtotalAtual = acoes.reduce((s,d)=>s+d.totalAtual,0);
+  const subtotalPct = acoes.reduce((s,d)=>s+d.pctPatrimonio,0);
+  const rows = [...acoes].sort((a,b)=>b.totalAtual-a.totalAtual).map(d => ({
+    ...d, pctGrupo: subtotalAtual ? (d.totalAtual/subtotalAtual*100) : 0
+  }));
+
+  body.innerHTML = `
+    <div class="group-card">
+      <div class="group-card-header">
+        <span class="dot" style="background:${GROUP_COLORS['Ações']||'#888'}"></span>
+        <span class="name">Ações</span>
+        <span class="meta">${rows.length} ${rows.length===1?'ativo':'ativos'} · ${fmtBRL(subtotalAtual)} · ${fmtNum(subtotalPct,1)}% da carteira</span>
+      </div>
+      <div class="dtable-head">${headerRowHtml()}</div>
+      ${rows.map(linhaPosicaoHtml).join('')}
+    </div>`;
+}
+
+function calcularAnaliseAcao(inp){
+  const r = inp.taxaDesconto/100;
+  const roe = inp.roe/100;
+  const payout = inp.payout/100;
+  const gPerp = inp.gPerp/100;
+  const yieldAlvo = inp.yieldAlvo/100;
+  const g = roe * (1 - payout);
+
+  const lucros = [];
+  const vpls = [];
+  let lucroAnt = inp.lucroLiquido0;
+  for(let t=1; t<=5; t++){
+    const lucroT = lucroAnt * (1+g);
+    const vplT = lucroT / Math.pow(1+r, t);
+    lucros.push(lucroT);
+    vpls.push(vplT);
+    lucroAnt = lucroT;
+  }
+  const lucroPerpetuo = (r > gPerp) ? (lucros[4] * (1+gPerp) / (r - gPerp)) : null;
+  const vplPerpetuo = lucroPerpetuo !== null ? (lucroPerpetuo / Math.pow(1+r, 5)) : 0;
+
+  const valorMercadoEstimado = vpls.reduce((s,v)=>s+v,0) + vplPerpetuo;
+  const precoEstimado = inp.nAcoes ? (valorMercadoEstimado / inp.nAcoes) : 0;
+  const upside = inp.precoAtual ? ((precoEstimado/inp.precoAtual - 1) * 100) : 0;
+  const dividendoProjetado = inp.nAcoes ? (lucros[0] * payout / inp.nAcoes) : 0;
+  const precoTeto = yieldAlvo ? (dividendoProjetado / yieldAlvo) : 0;
+
+  return {
+    g: g*100, lucros, vpls, lucroPerpetuo, vplPerpetuo,
+    valorMercadoEstimado, precoEstimado, upside, dividendoProjetado, precoTeto
+  };
+}
+
+function lerInputsAnalise(){
+  const val = (id)=> parseFloat(document.getElementById(id).value.replace(',','.'));
+  return {
+    ticker: document.getElementById('anTicker').value.trim().toUpperCase(),
+    precoAtual: val('anPreco'),
+    nAcoes: val('anAcoes'),
+    lucroLiquido0: val('anLucro'),
+    roe: val('anRoe'),
+    payout: val('anPayout'),
+    taxaDesconto: val('anDesconto'),
+    gPerp: val('anGPerp'),
+    yieldAlvo: val('anYieldAlvo'),
+  };
+}
+
+document.getElementById('btnCalcularAnalise').addEventListener('click', ()=>{
+  const status = document.getElementById('analiseStatus');
+  const inp = lerInputsAnalise();
+  const required = ['ticker','precoAtual','nAcoes','lucroLiquido0','roe','payout','taxaDesconto','gPerp','yieldAlvo'];
+  const invalido = required.some(k => k==='ticker' ? !inp[k] : (inp[k]===undefined || isNaN(inp[k])));
+  if(invalido){
+    status.textContent = 'Preencha todos os campos para calcular.';
+    status.style.color = 'var(--negative)';
+    return;
+  }
+  if(inp.taxaDesconto <= inp.gPerp){
+    status.textContent = 'A taxa de desconto precisa ser maior que o crescimento na perpetuidade.';
+    status.style.color = 'var(--negative)';
+    return;
+  }
+
+  const res = calcularAnaliseAcao(inp);
+  ultimaAnaliseAcao = { ...inp, ...res, analisadoEm: new Date().toISOString() };
+
+  document.getElementById('resPrecoEstimado').textContent = fmtBRL(res.precoEstimado);
+  document.getElementById('resUpside').textContent = fmtPct(res.upside);
+  document.getElementById('resUpside').className = 'val num ' + (res.upside>=0?'pos':'neg');
+  document.getElementById('resDividendo').textContent = fmtBRL(res.dividendoProjetado);
+  document.getElementById('resPrecoTeto').textContent = fmtBRL(res.precoTeto);
+  document.getElementById('resCrescimento').textContent = fmtNum(res.g,2)+'%';
+  document.getElementById('resValorMercado').textContent = fmtBRL(res.valorMercadoEstimado);
+  document.getElementById('analiseResultados').classList.add('show');
+
+  status.textContent = `${inp.ticker} calculado — clique em "Incluir na Watchlist" se quiser guardar.`;
+  status.style.color = 'var(--muted-dim)';
+  document.getElementById('btnIncluirWatchlist').disabled = false;
+});
+
+document.getElementById('btnIncluirWatchlist').addEventListener('click', ()=>{
+  if(!ultimaAnaliseAcao) return;
+  const idx = acoesWatchlist.findIndex(a => a.ticker === ultimaAnaliseAcao.ticker);
+  if(idx >= 0) acoesWatchlist[idx] = ultimaAnaliseAcao;
+  else acoesWatchlist.push(ultimaAnaliseAcao);
+  saveAcoesWatchlist();
+  renderAcoesWatchlistTable();
+  showToast(`${ultimaAnaliseAcao.ticker} incluído na Watchlist.`);
+});
+
+const COLUMNS_ACOES_WL = [
+  {label:'Ativo'}, {label:'Preço na análise'}, {label:'Preço estimado'}, {label:'Preço teto'},
+  {label:'Upside'}, {label:'Dividendo proj.'}, {label:'Analisado em'}, {label:''}
+];
+
+const PREMISSAS_WL = [
+  {key:'nAcoes', label:'Nº de ações', fmt:(v)=>fmtNum(v,0)},
+  {key:'lucroLiquido0', label:'Lucro líquido (ano 0)', fmt:fmtBRL},
+  {key:'roe', label:'ROE', fmt:(v)=>fmtNum(v)+'%'},
+  {key:'payout', label:'Payout', fmt:(v)=>fmtNum(v)+'%'},
+  {key:'taxaDesconto', label:'Taxa de desconto', fmt:(v)=>fmtNum(v)+'%'},
+  {key:'gPerp', label:'Cresc. na perpetuidade', fmt:(v)=>fmtNum(v)+'%'},
+  {key:'yieldAlvo', label:'Yield alvo (preço teto)', fmt:(v)=>fmtNum(v)+'%'},
+  {key:'g', label:'Cresc. calculado (ROE × retenção)', fmt:(v)=>fmtNum(v)+'%'},
+];
+
+function renderAcoesWatchlistTable(){
+  const body = document.getElementById('acoesWatchlistTableBody');
+  if(!body) return;
+  if(!acoesWatchlist.length){
+    body.innerHTML = `<div class="empty-table">Nenhum ativo na watchlist ainda — calcule uma análise acima e inclua aqui</div>`;
+    return;
+  }
+  const headerHtml = `<div class="dtable-head">${COLUMNS_ACOES_WL.map(c=>`<div class="dcell">${c.label}</div>`).join('')}</div>`;
+  const sorted = [...acoesWatchlist].sort((a,b)=> b.upside - a.upside);
+
+  const rowsHtml = sorted.map(a=>{
+    const premissasHtml = PREMISSAS_WL.map(p => `
+      <div class="wl-premise">
+        <span class="lbl">${p.label}</span>
+        <span class="val">${p.fmt(a[p.key])}</span>
+      </div>
+    `).join('');
+
+    return `
+    <div class="drow">
+      <div class="dcell ativo-cell">${a.ticker}</div>
+      <div class="dcell">${fmtBRL(a.precoAtual)}</div>
+      <div class="dcell">${fmtBRL(a.precoEstimado)}</div>
+      <div class="dcell">${fmtBRL(a.precoTeto)}</div>
+      <div class="dcell ${a.upside>=0?'pos':'neg'}">${fmtPct(a.upside)}</div>
+      <div class="dcell">${fmtBRL(a.dividendoProjetado)}</div>
+      <div class="dcell">${new Date(a.analisadoEm).toLocaleDateString('pt-BR')}</div>
+      <div class="dcell wl-actions">
+        <button class="wl-toggle-btn" data-ticker="${a.ticker}">Premissas ▾</button>
+        <button class="wl-remove-btn" data-ticker="${a.ticker}" title="Remover da watchlist">✕</button>
+      </div>
+    </div>
+    <div class="wl-premises" data-premises-for="${a.ticker}" style="display:none;">
+      <div class="wl-premises-title">Premissas usadas na análise de ${a.ticker}</div>
+      <div class="wl-premises-grid">${premissasHtml}</div>
+    </div>`;
+  }).join('');
+
+  body.innerHTML = headerHtml + rowsHtml;
+
+  body.querySelectorAll('.wl-toggle-btn').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      const ticker = e.currentTarget.dataset.ticker;
+      const painel = body.querySelector(`.wl-premises[data-premises-for="${ticker}"]`);
+      if(!painel) return;
+      const abrindo = painel.style.display === 'none';
+      painel.style.display = abrindo ? 'block' : 'none';
+      e.currentTarget.textContent = abrindo ? 'Premissas ▴' : 'Premissas ▾';
+      e.currentTarget.classList.toggle('open', abrindo);
+    });
+  });
+
+  body.querySelectorAll('.wl-remove-btn').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      const ticker = e.currentTarget.dataset.ticker;
+      acoesWatchlist = acoesWatchlist.filter(a => a.ticker !== ticker);
+      saveAcoesWatchlist();
+      renderAcoesWatchlistTable();
+    });
+  });
+}
+
+function renderAll(){
+  const dataFiltrada = filtered();
+  const dataGeral = rawData;
+
+  renderPrincipalPage();
+  renderKpis(dataGeral);
+  renderSankey(dataGeral);
+  renderTable(dataGeral);
+  renderFiiTable(dataGeral);
+  renderAcoesKpis(dataGeral);
+  renderAcoesCarteiraTable(dataGeral);
+  const posCountEl = document.getElementById('posCount');
+  if (posCountEl) posCountEl.textContent = dataGeral.length;
+
+  renderTipoChart(dataFiltrada);
+  renderGrupoChart(dataFiltrada);
+  renderSetorChart(dataFiltrada);
+  renderAtivoChart(dataFiltrada);
+
+  updateAtivoFilterNotice();
+}
+
+function updateAtivoFilterNotice(){
+  const el = document.getElementById('filtroAtivoNotice');
+  if(!el) return;
+  const parts = [];
+  if(activeTipos.size) parts.push([...activeTipos].join(', '));
+  if(activeGrupos.size) parts.push([...activeGrupos].join(', '));
+  el.textContent = parts.length
+    ? `Filtrando por: ${parts.join(' · ')} — ajuste na aba Investimentos`
+    : 'Mostrando todos os ativos';
+}
+
+function renderKpis(data){
+  const totalAtual = data.reduce((s,d)=>s+d.totalAtual,0);
+  const kpis = [
+    {lbl:'Patrimônio investido', val: fmtBRL(totalAtual)},
+    {lbl:'Ativos em carteira', val: data.length},
+  ];
+  document.getElementById('kpiRow').innerHTML = kpis.map(k=>`
+    <div class="kpi">
+      <div class="lbl">${k.lbl}</div>
+      <div class="val num">${k.val}</div>
+    </div>
+  `).join('');
+}
+
+function destroyChart(key){ if(charts[key]){ charts[key].destroy(); delete charts[key]; } }
+
+function renderTipoChart(data){
+  destroyChart('tipo');
+  document.getElementById('clearTipo').style.display = activeTipos.size > 0 ? 'inline-block' : 'none';
+
+  const map = {};
+  data.forEach(d=>{ map[d.tipo] = (map[d.tipo]||0) + d.totalAtual; });
+  const labels = Object.keys(map);
+  const values = Object.values(map);
+  const colors = labels.map((l,i)=> TIPO_COLORS[l] || SECTOR_PALETTE[i % SECTOR_PALETTE.length]);
+
+  const ctx = document.getElementById('chartTipo');
+  charts.tipo = new Chart(ctx, {
+    type:'doughnut',
+    data:{ labels, datasets:[{ data:values, backgroundColor:colors, borderColor:'#121B2C', borderWidth:3, hoverOffset:6 }] },
+    options:{
+      responsive:true, maintainAspectRatio:false, cutout:'68%',
+      onClick: (event, elements, chart) => {
+        if (elements.length > 0) {
+          toggleSet(activeTipos, chart.data.labels[elements[0].index]);
+          renderAll();
+        }
+      },
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=> ` ${c.label}: ${fmtBRL(c.parsed)} (${(c.parsed/values.reduce((a,b)=>a+b,0)*100).toFixed(1)}%)` } } }
+    }
+  });
+  const total = values.reduce((a,b)=>a+b,0);
+  document.getElementById('legendTipo').innerHTML = labels.map((l,i)=>`
+    <div class="li"><span class="dot" style="background:${colors[i]}"></span>${l} · ${total?(values[i]/total*100).toFixed(1):0}%</div>
+  `).join('') || '<span style="color:var(--muted-dim)">Sem dados para esse filtro</span>';
+}
+
+function renderGrupoChart(data){
+  destroyChart('grupo');
+  document.getElementById('clearGrupo').style.display = activeGrupos.size > 0 ? 'inline-block' : 'none';
+
+  const map = {};
+  data.forEach(d=>{ map[d.grupo] = (map[d.grupo]||0) + d.totalAtual; });
+  const labels = Object.keys(map);
+  const values = Object.values(map);
+  const colors = labels.map(l=>GROUP_COLORS[l] || '#888');
+
+  const ctx = document.getElementById('chartGrupo');
+  charts.grupo = new Chart(ctx, {
+    type:'doughnut',
+    data:{ labels, datasets:[{ data:values, backgroundColor:colors, borderColor:'#121B2C', borderWidth:3, hoverOffset:6 }] },
+    options:{
+      responsive:true, maintainAspectRatio:false, cutout:'68%',
+      onClick: (event, elements, chart) => {
+        if (elements.length > 0) {
+          toggleSet(activeGrupos, chart.data.labels[elements[0].index]);
+          renderAll();
+        }
+      },
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=> ` ${c.label}: ${fmtBRL(c.parsed)} (${(c.parsed/values.reduce((a,b)=>a+b,0)*100).toFixed(1)}%)` } } }
+    }
+  });
+  const total = values.reduce((a,b)=>a+b,0);
+  document.getElementById('legendGrupo').innerHTML = labels.map((l,i)=>`
+    <div class="li"><span class="dot" style="background:${colors[i]}"></span>${l} · ${total?(values[i]/total*100).toFixed(1):0}%</div>
+  `).join('') || '<span style="color:var(--muted-dim)">Sem dados para esse filtro</span>';
+}
+
+function renderSetorChart(data){
+  destroyChart('setor');
+  document.getElementById('clearSetor').style.display = activeSetores.size > 0 ? 'inline-block' : 'none';
+
+  const map = {};
+  data.forEach(d=>{ map[d.setor] = (map[d.setor]||0) + d.totalAtual; });
+  const labels = Object.keys(map).sort((a,b)=>map[b]-map[a]);
+  const values = labels.map(l=>map[l]);
+  const colors = labels.map((l,i)=> SECTOR_PALETTE[i % SECTOR_PALETTE.length]);
+
+  const ctx = document.getElementById('chartSetor');
+  charts.setor = new Chart(ctx, {
+    type:'doughnut',
+    data:{ labels, datasets:[{ data:values, backgroundColor:colors, borderColor:'#121B2C', borderWidth:3, hoverOffset:6 }] },
+    options:{
+      responsive:true, maintainAspectRatio:false, cutout:'68%',
+      onClick: (event, elements, chart) => {
+        if (elements.length > 0) {
+          toggleSet(activeSetores, chart.data.labels[elements[0].index]);
+          renderAll();
+        }
+      },
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=> ` ${c.label}: ${fmtBRL(c.parsed)} (${(c.parsed/values.reduce((a,b)=>a+b,0)*100).toFixed(1)}%)` } } }
+    }
+  });
+  const total = values.reduce((a,b)=>a+b,0);
+  document.getElementById('legendSetor').innerHTML = labels.map((l,i)=>`
+    <div class="li"><span class="dot" style="background:${colors[i]}"></span>${l} · ${total?(values[i]/total*100).toFixed(1):0}%</div>
+  `).join('') || '<span style="color:var(--muted-dim)">Sem dados para esse filtro</span>';
+}
+
+function renderAtivoChart(data){
+  destroyChart('ativo');
+  document.getElementById('clearAtivo').style.display = activeAtivos.size > 0 ? 'inline-block' : 'none';
+
+  const map = {};
+  data.forEach(d=>{ map[d.ativo] = (map[d.ativo]||0) + d.totalAtual; });
+  const labels = Object.keys(map).sort((a,b)=>map[b]-map[a]);
+  const values = labels.map(l=>map[l]);
+  const colors = labels.map((l,i)=> SECTOR_PALETTE[i % SECTOR_PALETTE.length]);
+
+  const ctx = document.getElementById('chartAtivo');
+  charts.ativo = new Chart(ctx, {
+    type:'doughnut',
+    data:{ labels, datasets:[{ data:values, backgroundColor:colors, borderColor:'#121B2C', borderWidth:3, hoverOffset:6 }] },
+    options:{
+      responsive:true, maintainAspectRatio:false, cutout:'68%',
+      onClick: (event, elements, chart) => {
+        if (elements.length > 0) {
+          toggleSet(activeAtivos, chart.data.labels[elements[0].index]);
+          renderAll();
+        }
+      },
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=> ` ${c.label}: ${fmtBRL(c.parsed)} (${(c.parsed/values.reduce((a,b)=>a+b,0)*100).toFixed(1)}%)` } } }
+    }
+  });
+  const total = values.reduce((a,b)=>a+b,0);
+  document.getElementById('legendAtivo').innerHTML = labels.map((l,i)=>`
+    <div class="li"><span class="dot" style="background:${colors[i]}"></span>${l} · ${total?(values[i]/total*100).toFixed(1):0}%</div>
+  `).join('') || '<span style="color:var(--muted-dim)">Sem dados para esse filtro</span>';
+}
+
+function truncateLabel(s, max){ return s.length > max ? s.slice(0, max-1) + '…' : s; }
+
+function renderSankey(data){
+  const box = document.getElementById('sankeyBox');
+  const total = data.reduce((s,d)=>s+d.totalAtual,0);
+  if(!data.length || total <= 0){
+    box.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted-dim);font-size:13px;">Nenhum dado para esse filtro</div>';
+    return;
+  }
+
+  const W = 1300, H = 580;
+  const marginTop = 60, marginBottom = 14;
+  const usableH = H - marginTop - marginBottom;
+  const nodeW = 12;
+  const xCarteira = 30, xGrupo = 350, xSetor = 690, xAtivo = 1080;
+  const GAP_GRUPO = 16, GAP_SETOR = 8, GAP_ATIVO = 4;
+
+  const grupoOrder = [...new Set(data.map(d=>d.grupo))];
+  let grupoAgg = grupoOrder.map(g => ({
+    key:g, value: data.filter(d=>d.grupo===g).reduce((s,d)=>s+d.totalAtual,0)
+  }));
+  grupoAgg.sort((a,b)=>b.value-a.value);
+
+  let setorAgg = [];
+  grupoAgg.forEach(g=>{
+    const setoresDoGrupo = [...new Set(data.filter(d=>d.grupo===g.key).map(d=>d.setor))];
+    const vals = setoresDoGrupo.map(s => ({
+      key:s, grupo:g.key,
+      value: data.filter(d=>d.grupo===g.key && d.setor===s).reduce((sum,d)=>sum+d.totalAtual,0)
+    }));
+    vals.sort((a,b)=>b.value-a.value);
+    setorAgg.push(...vals);
+  });
+
+  let ativoAgg = [];
+  setorAgg.forEach(s=>{
+    const rows = data.filter(d=>d.grupo===s.grupo && d.setor===s.key).sort((a,b)=>b.totalAtual-a.totalAtual);
+    rows.forEach(r => ativoAgg.push({ key:r.ativo, grupo:s.grupo, setor:s.key, value:r.totalAtual }));
+  });
+
+  function layoutColumn(items, gap){
+    const gapTotal = (items.length - 1) * gap;
+    const unit = Math.max(usableH - gapTotal, 1) / total;
+    let cursor = marginTop;
+    return items.map(it=>{
+      const h = it.value * unit;
+      const node = {...it, y0:cursor, y1:cursor+h, h};
+      cursor += h + gap;
+      return node;
+    });
+  }
+
+  const grupoNodes = layoutColumn(grupoAgg, GAP_GRUPO);
+  const setorNodes = layoutColumn(setorAgg, GAP_SETOR);
+  const ativoNodes = layoutColumn(ativoAgg, GAP_ATIVO);
+
+  const color = (g) => GROUP_COLORS[g] || '#8B98B3';
+  const setorKey = (grupo, setor) => grupo + '||' + setor;
+
+  const linksCG = grupoNodes.map(g => ({
+    x0:xCarteira+nodeW, x1:xGrupo, y0t:g.y0, y0b:g.y1, y1t:g.y0, y1b:g.y1, color:color(g.key)
+  }));
+
+  const grupoByKey = {};
+  grupoNodes.forEach(g => grupoByKey[g.key] = g);
+  const grupoCursor = {};
+  grupoNodes.forEach(g => grupoCursor[g.key] = g.y0);
+  const linksGS = setorNodes.map(s => {
+    const gNode = grupoByKey[s.grupo];
+    const share = gNode.value > 0 ? s.value / gNode.value : 0;
+    const sliceH = gNode.h * share;
+    const y0t = grupoCursor[s.grupo];
+    const y0b = y0t + sliceH;
+    grupoCursor[s.grupo] = y0b;
+    return { x0:xGrupo+nodeW, x1:xSetor, y0t, y0b, y1t:s.y0, y1b:s.y1, color:color(s.grupo) };
+  });
+
+  const setorByKey = {};
+  setorNodes.forEach(s => setorByKey[setorKey(s.grupo,s.key)] = s);
+  const setorCursor = {};
+  setorNodes.forEach(s => setorCursor[setorKey(s.grupo,s.key)] = s.y0);
+  const linksSA = ativoNodes.map(a => {
+    const sNode = setorByKey[setorKey(a.grupo,a.setor)];
+    const share = sNode.value > 0 ? a.value / sNode.value : 0;
+    const sliceH = sNode.h * share;
+    const ck = setorKey(a.grupo,a.setor);
+    const y0t = setorCursor[ck];
+    const y0b = y0t + sliceH;
+    setorCursor[ck] = y0b;
+    return { x0:xSetor+nodeW, x1:xAtivo, y0t, y0b, y1t:a.y0, y1b:a.y1, color:color(a.grupo) };
+  });
+
+  function ribbon(l){
+    const cx = (l.x0 + l.x1) / 2;
+    return `M${l.x0},${l.y0t} C${cx},${l.y0t} ${cx},${l.y1t} ${l.x1},${l.y1t} `+
+           `L${l.x1},${l.y1b} C${cx},${l.y1b} ${cx},${l.y0b} ${l.x0},${l.y0b} Z`;
+  }
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" font-family="Inter, sans-serif">`;
+
+  svg += `<text x="${xCarteira}" y="20" fill="#5D6883" font-size="10.5" letter-spacing="1" font-weight="600">CARTEIRA</text>`;
+  svg += `<text x="${xGrupo}" y="20" fill="#5D6883" font-size="10.5" letter-spacing="1" font-weight="600">GRUPO</text>`;
+  svg += `<text x="${xSetor}" y="20" fill="#5D6883" font-size="10.5" letter-spacing="1" font-weight="600">SETOR</text>`;
+  svg += `<text x="${xAtivo}" y="20" fill="#5D6883" font-size="10.5" letter-spacing="1" font-weight="600">ATIVO</text>`;
+
+  linksCG.forEach(l => svg += `<path d="${ribbon(l)}" fill="${l.color}" opacity="0.5"></path>`);
+  linksGS.forEach(l => svg += `<path d="${ribbon(l)}" fill="${l.color}" opacity="0.38"></path>`);
+  linksSA.forEach(l => svg += `<path d="${ribbon(l)}" fill="${l.color}" opacity="0.28"></path>`);
+
+  svg += `<rect x="${xCarteira}" y="${marginTop}" width="${nodeW}" height="${usableH}" rx="3" fill="#EDF1F7"><title>Carteira total: ${fmtBRL(total)}</title></rect>`;
+
+  grupoNodes.forEach(g=>{
+    const pct = (g.value/total*100).toFixed(1);
+    svg += `<rect x="${xGrupo}" y="${g.y0}" width="${nodeW}" height="${Math.max(g.h,2)}" rx="3" fill="#EDF1F7"><title>${g.key}: ${fmtBRL(g.value)} (${pct}%)</title></rect>`;
+    svg += `<text x="${xGrupo-14}" y="${g.y0 + g.h/2 + 4}" text-anchor="end" fill="${color(g.key)}" font-size="12" font-weight="600">${g.key} · ${pct}%</text>`;
+  });
+
+  setorNodes.forEach(s=>{
+    const gTotal = grupoByKey[s.grupo].value;
+    const pct = (gTotal > 0 ? (s.value/gTotal*100) : 0).toFixed(1);
+    svg += `<rect x="${xSetor}" y="${s.y0}" width="${nodeW}" height="${Math.max(s.h,2)}" rx="3" fill="#EDF1F7"><title>${s.key}: ${fmtBRL(s.value)} (${pct}% do grupo ${s.grupo})</title></rect>`;
+    svg += `<text x="${xSetor-14}" y="${s.y0 + s.h/2 + 4}" text-anchor="end" fill="${color(s.grupo)}" font-size="11" font-weight="600">${truncateLabel(s.key,22)} · ${pct}%</text>`;
+  });
+
+  ativoNodes.forEach(a=>{
+    const sTotal = setorByKey[setorKey(a.grupo,a.setor)].value;
+    const pct = (sTotal > 0 ? (a.value/sTotal*100) : 0).toFixed(1);
+    svg += `<rect x="${xAtivo}" y="${a.y0}" width="${nodeW}" height="${Math.max(a.h,2)}" rx="3" fill="#EDF1F7"><title>${a.key}: ${fmtBRL(a.value)} (${pct}% do setor ${a.setor})</title></rect>`;
+    svg += `<text x="${xAtivo-14}" y="${a.y0 + a.h/2 + 4}" text-anchor="end" fill="${color(a.grupo)}" font-size="11" font-weight="600" font-family="'IBM Plex Mono',monospace">${truncateLabel(a.key,20)} · ${pct}%</text>`;
+  });
+
+  svg += `</svg>`;
+  box.innerHTML = svg;
+}
+
+const COLUMNS = [
+  {key:'ativo', label:'Ativo'},
+  {key:'setor', label:'Setor'},
+  {key:'qtd', label:'Qtd'},
+  {key:'precoAtual', label:'Preço atual'},
+  {key:'totalAtual', label:'Atual'},
+  {key:'pctPatrimonio', label:'% Carteira'},
+  {key:'pctGrupo', label:'% Grupo'},
+];
+
+function headerRowHtml(){
+  return COLUMNS.map(c=>{
+    const arrow = sortKey===c.key ? (sortDir===1?'▲':'▼') : '';
+    return `<div class="dcell" data-key="${c.key}">${c.label}<span class="arrow">${arrow}</span></div>`;
+  }).join('');
+}
+
+function linhaPosicaoHtml(d){
+  return `
+    <div class="drow">
+      <div class="dcell ativo-cell">${d.ativo}</div>
+      <div class="dcell">${d.setor}</div>
+      <div class="dcell">${fmtNum(d.qtd, d.qtd < 2 ? 6 : 0)}</div>
+      <div class="dcell">${fmtBRL(d.precoAtual)}</div>
+      <div class="dcell">${fmtBRL(d.totalAtual)}</div>
+      <div class="dcell">${fmtNum(d.pctPatrimonio)}%</div>
+      <div class="dcell pct-grupo-cell">${fmtNum(d.pctGrupo)}%</div>
+    </div>`;
+}
+
+function renderTable(data){
+  const body = document.getElementById('tableBody');
+  if(!data.length){
+    body.innerHTML = `<div class="empty-table">Nenhum ativo carregado — clique em Sincronizar Sheets</div>`;
+    return;
+  }
+
+  const sortRows = (rows)=> [...rows].sort((a,b)=>{
+    const av=a[sortKey], bv=b[sortKey];
+    if(typeof av === 'string') return av.localeCompare(bv) * sortDir;
+    return (av-bv) * sortDir;
+  });
+
+  const secoes = ordenarGrupos(data.map(d=>d.grupo));
+
+  body.innerHTML = secoes.map(g=>{
+    const rowsGrupo = data.filter(d=>d.grupo===g);
+    const subtotalAtual = rowsGrupo.reduce((s,d)=>s+d.totalAtual,0);
+    const subtotalPct = rowsGrupo.reduce((s,d)=>s+d.pctPatrimonio,0);
+    const rows = sortRows(rowsGrupo.map(d => ({
+      ...d,
+      pctGrupo: subtotalAtual ? (d.totalAtual/subtotalAtual*100) : 0
+    })));
+
+    const rowsHtml = rows.map(linhaPosicaoHtml).join('');
+
+    return `
+    <div class="group-card">
+      <div class="group-card-header">
+        <span class="dot" style="background:${GROUP_COLORS[g]||'#888'}"></span>
+        <span class="name">${g}</span>
+        <span class="meta">${rows.length} ${rows.length===1?'ativo':'ativos'} · ${fmtBRL(subtotalAtual)} · ${fmtNum(subtotalPct,1)}% da carteira</span>
+      </div>
+      <div class="dtable-head">${headerRowHtml()}</div>
+      ${rowsHtml}
+    </div>`;
+  }).join('');
+
+  body.querySelectorAll('.dtable-head .dcell').forEach(el=>{
+    el.onclick = ()=>{
+      const k = el.dataset.key;
+      if(sortKey===k){ sortDir *= -1; } else { sortKey = k; sortDir = -1; }
+      renderTable(rawData);
+    };
+  });
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const page = btn.dataset.page;
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b===btn));
+    document.querySelectorAll('.page-view').forEach(pv=> pv.style.display = 'none');
+    document.getElementById('page-'+page).style.display = '';
+    if(page === 'ativos') updateAtivoFilterNotice();
+    if(page === 'principal') renderPrincipalPage();
+    if(page === 'dashboard') renderAll();
+  });
+});
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3200);
+}
+
+async function carregarDoSheets(notificar = false){
+  if (!URL_BANCO_SHEETS || URL_BANCO_SHEETS.includes('COLE_AQUI')) return;
+  try{
+    const resp = await fetch(URL_BANCO_SHEETS);
+    if (!resp.ok) throw new Error('Falha na resposta HTTP');
+    const payload = await resp.json();
+
+    if (Array.isArray(payload)){
+      loadData(payload, new Date().toLocaleDateString('pt-BR'), sheetWatchlist, goals, patrimonioRows, balancoRows);
+      if (notificar) showToast('Dados atualizados direto do Google Sheets!');
+    } else if (payload && Array.isArray(payload.carteira)){
+      loadData(
+        payload.carteira,
+        new Date().toLocaleDateString('pt-BR'),
+        payload.watchlist || [],
+        payload.metas || {},
+        payload.patrimonio || [],
+        payload.balanco || []
+      );
+      if (notificar) showToast('Planilha sincronizada com sucesso!');
+    }
+  }catch(e){
+    if (notificar) showToast('Não foi possível sincronizar com o Sheets agora.');
+    console.warn('Erro ao carregar do Google Sheets:', e);
+  }
+}
+
+document.getElementById('btnSyncSheets').addEventListener('click', () => carregarDoSheets(true));
+document.getElementById('btnSyncSheetsPrincipal').addEventListener('click', () => carregarDoSheets(true));
+
+const cached = loadCacheFromStorage();
+if(cached && Array.isArray(cached.carteira) && cached.carteira.length){
+  loadData(
+    cached.carteira,
+    cached.positionDate,
+    cached.watchlist || [],
+    cached.metas || {},
+    cached.patrimonio || [],
+    cached.balanco || []
+  );
+} else {
+  loadData([], '—', [], {}, [], []);
+}
+
+renderAcoesWatchlistTable();
+carregarDoSheets(false);
+
+const pageObserver = new MutationObserver((mutations) => {
+  mutations.forEach((mutation) => {
+    if (mutation.type === "attributes" && mutation.attributeName === "style") {
+      const page = mutation.target;
+      if (page.style.display !== "none") {
+        if (page.id === "page-fiis" && typeof renderFiiTable === "function") {
+          if (typeof rawData !== "undefined" && rawData.length > 0) renderFiiTable(rawData);
+        } else if (page.id === "page-dashboard" && typeof renderAll === "function") {
+          renderAll();
+        } else if (page.id === "page-principal" && typeof renderPrincipalPage === "function") {
+          renderPrincipalPage();
+        }
+      }
+    }
+  });
+});
+
+document.querySelectorAll('.page-view').forEach(page => {
+  pageObserver.observe(page, { attributes: true, attributeFilter: ["style"] });
+});
+</script>
+</body>
+</html>

@@ -395,6 +395,7 @@
       <div>
         <p class="eyebrow">Carteira pessoal · Atualizado em <span class="posDateSpan">—</span></p>
         <h1>Painel de Investimentos</h1>
+        <p class="hero-meta"><span id="posCount">0</span> ativos em carteira</p>
       </div>
       <div>
         <button class="import-trigger" id="btnSyncSheets" title="Buscar dados atualizados do Google Sheets">
@@ -431,6 +432,7 @@
 
   </div>
 
+  <!-- ==================== PÁGINA AÇÕES ==================== -->
   <div id="page-acoes" class="page-view" style="display:none;">
     <header class="hero">
       <div>
@@ -545,6 +547,7 @@
     </section>
   </div>
 
+  <!-- ==================== PÁGINA FIIs ==================== -->
   <div id="page-fiis" class="page-view" style="display:none;">
     <header class="hero">
       <div>
@@ -627,10 +630,6 @@ let goals = {};
 let patrimonioRows = [];
 let balancoRows = [];
 let positionDate = '—';
-let activeTipos = new Set();
-let activeGrupos = new Set();
-let activeSetores = new Set();
-let activeAtivos = new Set();
 let sortKey = 'pctPatrimonio';
 let sortDir = -1;
 let charts = {};
@@ -728,33 +727,11 @@ function loadData(data, dateLabel, watchlistItems, metasObj, patRows, balRows){
     positionDate
   );
 
-  activeTipos = new Set();
-  activeGrupos = new Set();
-  activeSetores = new Set();
-  activeAtivos = new Set();
-
   document.querySelectorAll('.posDateSpan').forEach(el => el.textContent = positionDate);
 
   buildGoalsPanel();
   renderAll();
 }
-
-function filtered(){
-  return rawData.filter(d=>{
-    if(activeTipos.size && !activeTipos.has(d.tipo)) return false;
-    if(activeGrupos.size && !activeGrupos.has(d.grupo)) return false;
-    if(activeSetores.size && !activeSetores.has(d.setor)) return false;
-    if(activeAtivos.size && !activeAtivos.has(d.ativo)) return false;
-    return true;
-  });
-}
-
-function toggleSet(set, val){ set.has(val) ? set.delete(val) : set.add(val); }
-
-document.getElementById('clearTipo').onclick = () => { activeTipos.clear(); renderAll(); };
-document.getElementById('clearGrupo').onclick = () => { activeGrupos.clear(); renderAll(); };
-document.getElementById('clearSetor').onclick = () => { activeSetores.clear(); renderAll(); };
-document.getElementById('clearAtivo').onclick = () => { activeAtivos.clear(); renderAll(); };
 
 /* ==================== PÁGINA PRINCIPAL (PATRIMÔNIO & BALANÇO) ==================== */
 function totalPatrimonioLinha(row){
@@ -1490,7 +1467,6 @@ function renderAcoesWatchlistTable(){
 }
 
 function renderAll(){
-
   renderPrincipalPage();
   renderKpis(rawData);
   renderSankey(rawData);
@@ -1500,8 +1476,6 @@ function renderAll(){
   renderAcoesCarteiraTable(rawData);
   const posCountEl = document.getElementById('posCount');
   if (posCountEl) posCountEl.textContent = rawData.length;
-
-
 }
 
 function renderKpis(data){

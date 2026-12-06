@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Finanças Pessoais & Carteira</title>
-<link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)">
-<link href="[https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap](https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap)" rel="stylesheet">
-<script src="[https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js](https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js)"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js"></script>
 <style>
   :root{
     --bg:            #0B1120;
@@ -619,7 +619,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const URL_BANCO_SHEETS = '[https://script.google.com/macros/s/AKfycbw3Kxlt8FQifEsMWg7zvG9p3csNCn7ksnn_UgvKqgg-2LLbn_nuuVK6f1XQyGvavlwihA/exec](https://script.google.com/macros/s/AKfycbw3Kxlt8FQifEsMWg7zvG9p3csNCn7ksnn_UgvKqgg-2LLbn_nuuVK6f1XQyGvavlwihA/exec)';
+const URL_BANCO_SHEETS = 'https://script.google.com/macros/s/AKfycbw3Kxlt8FQifEsMWg7zvG9p3csNCn7ksnn_UgvKqgg-2LLbn_nuuVK6f1XQyGvavlwihA/exec';
 
 let rawData = [];
 let sheetWatchlist = [];
@@ -1490,6 +1490,7 @@ function renderAcoesWatchlistTable(){
 }
 
 function renderAll(){
+
   renderPrincipalPage();
   renderKpis(rawData);
   renderSankey(rawData);
@@ -1499,6 +1500,8 @@ function renderAll(){
   renderAcoesCarteiraTable(rawData);
   const posCountEl = document.getElementById('posCount');
   if (posCountEl) posCountEl.textContent = rawData.length;
+
+
 }
 
 function renderKpis(data){

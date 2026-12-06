@@ -1578,7 +1578,7 @@ function renderSankey(data){
     const y0t = mercCursor[c.mercado];
     const y0b = y0t + sliceH;
     mercCursor[c.mercado] = y0b;
-    return { x0:xMercado+nodeW, x1:xCategoria, y0t, y0b, y1t:c.y0, y1b:c.y1, color:colorCat(c.key) };
+    return { x0:xMercado+nodeW, x1:xCategoria, y0t, y0b, y1t:c.y0, y1b:c.y1, color:colorMerc(c.mercado) };
   });
 
   const catByKey = {};
@@ -1624,13 +1624,13 @@ function renderSankey(data){
   svg += `<text x="${xSetor}" y="20" fill="#5D6883" font-size="10.5" letter-spacing="1" font-weight="600">SETOR</text>`;
   svg += `<text x="${xAtivo}" y="20" fill="#5D6883" font-size="10.5" letter-spacing="1" font-weight="600">ATIVO</text>`;
 
-  linksMC.forEach(l => svg += `<path d="${ribbon(l)}" fill="${l.color}" opacity="0.5"></path>`);
+  linksMC.forEach(l => svg += `<path d="${ribbon(l)}" fill="${l.color}" opacity="0.48"></path>`);
   linksCS.forEach(l => svg += `<path d="${ribbon(l)}" fill="${l.color}" opacity="0.38"></path>`);
   linksSA.forEach(l => svg += `<path d="${ribbon(l)}" fill="${l.color}" opacity="0.28"></path>`);
 
   mercadoNodes.forEach(m=>{
     const pct = (m.value/total*100).toFixed(1);
-    svg += `<rect x="${xMercado}" y="${m.y0}" width="${nodeW}" height="${Math.max(m.h,2)}" rx="3" fill="#EDF1F7"><title>${m.key}: ${fmtBRL(m.value)} (${pct}%)</title></rect>`;
+    svg += `<rect x="${xMercado}" y="${m.y0}" width="${nodeW}" height="${Math.max(m.h,2)}" rx="3" fill="${colorMerc(m.key)}"><title>${m.key}: ${fmtBRL(m.value)} (${pct}%)</title></rect>`;
     svg += `<text x="${xMercado-14}" y="${m.y0 + m.h/2 + 4}" text-anchor="end" fill="${colorMerc(m.key)}" font-size="12" font-weight="600">${m.key} · ${pct}%</text>`;
   });
 

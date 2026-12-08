@@ -100,9 +100,6 @@
   .kpi .sub{ font-size:12px; margin-top:6px; font-family:'IBM Plex Mono',monospace; color:var(--muted); }
   .pos{ color:var(--positive); } .neg{ color:var(--negative); }
 
-  .clear-filters{ background:none; border:none; color:var(--muted-dim); font-size:12px; text-decoration:underline; cursor:pointer; }
-  .clear-filters:hover{ color:var(--gold); }
-
   .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:8px 0; }
   .panel{
     background:var(--panel); border:1px solid var(--hairline); border-radius:var(--radius);
@@ -1467,36 +1464,15 @@ function renderAcoesWatchlistTable(){
 }
 
 function renderAll(){
-  const dataFiltrada = filtered();
-  const dataGeral = rawData;
-
   renderPrincipalPage();
-  renderKpis(dataGeral);
-  renderSankey(dataGeral);
-  renderTable(dataGeral);
-  renderFiiTable(dataGeral);
-  renderAcoesKpis(dataGeral);
-  renderAcoesCarteiraTable(dataGeral);
+  renderKpis(rawData);
+  renderSankey(rawData);
+  renderTable(rawData);
+  renderFiiTable(rawData);
+  renderAcoesKpis(rawData);
+  renderAcoesCarteiraTable(rawData);
   const posCountEl = document.getElementById('posCount');
-  if (posCountEl) posCountEl.textContent = dataGeral.length;
-
-  renderTipoChart(dataFiltrada);
-  renderGrupoChart(dataFiltrada);
-  renderSetorChart(dataFiltrada);
-  renderAtivoChart(dataFiltrada);
-
-  updateAtivoFilterNotice();
-}
-
-function updateAtivoFilterNotice(){
-  const el = document.getElementById('filtroAtivoNotice');
-  if(!el) return;
-  const parts = [];
-  if(activeTipos.size) parts.push([...activeTipos].join(', '));
-  if(activeGrupos.size) parts.push([...activeGrupos].join(', '));
-  el.textContent = parts.length
-    ? `Filtrando por: ${parts.join(' · ')} — ajuste na aba Investimentos`
-    : 'Mostrando todos os ativos';
+  if (posCountEl) posCountEl.textContent = rawData.length;
 }
 
 function renderKpis(data){
@@ -1514,130 +1490,6 @@ function renderKpis(data){
 }
 
 function destroyChart(key){ if(charts[key]){ charts[key].destroy(); delete charts[key]; } }
-
-function renderTipoChart(data){
-  destroyChart('tipo');
-  document.getElementById('clearTipo').style.display = activeTipos.size > 0 ? 'inline-block' : 'none';
-
-  const map = {};
-  data.forEach(d=>{ map[d.tipo] = (map[d.tipo]||0) + d.totalAtual; });
-  const labels = Object.keys(map);
-  const values = Object.values(map);
-  const colors = labels.map((l,i)=> TIPO_COLORS[l] || SECTOR_PALETTE[i % SECTOR_PALETTE.length]);
-
-  const ctx = document.getElementById('chartTipo');
-  charts.tipo = new Chart(ctx, {
-    type:'doughnut',
-    data:{ labels, datasets:[{ data:values, backgroundColor:colors, borderColor:'#121B2C', borderWidth:3, hoverOffset:6 }] },
-    options:{
-      responsive:true, maintainAspectRatio:false, cutout:'68%',
-      onClick: (event, elements, chart) => {
-        if (elements.length > 0) {
-          toggleSet(activeTipos, chart.data.labels[elements[0].index]);
-          renderAll();
-        }
-      },
-      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=> ` ${c.label}: ${fmtBRL(c.parsed)} (${(c.parsed/values.reduce((a,b)=>a+b,0)*100).toFixed(1)}%)` } } }
-    }
-  });
-  const total = values.reduce((a,b)=>a+b,0);
-  document.getElementById('legendTipo').innerHTML = labels.map((l,i)=>`
-    <div class="li"><span class="dot" style="background:${colors[i]}"></span>${l} · ${total?(values[i]/total*100).toFixed(1):0}%</div>
-  `).join('') || '<span style="color:var(--muted-dim)">Sem dados para esse filtro</span>';
-}
-
-function renderGrupoChart(data){
-  destroyChart('grupo');
-  document.getElementById('clearGrupo').style.display = activeGrupos.size > 0 ? 'inline-block' : 'none';
-
-  const map = {};
-  data.forEach(d=>{ map[d.grupo] = (map[d.grupo]||0) + d.totalAtual; });
-  const labels = Object.keys(map);
-  const values = Object.values(map);
-  const colors = labels.map(l=>GROUP_COLORS[l] || '#888');
-
-  const ctx = document.getElementById('chartGrupo');
-  charts.grupo = new Chart(ctx, {
-    type:'doughnut',
-    data:{ labels, datasets:[{ data:values, backgroundColor:colors, borderColor:'#121B2C', borderWidth:3, hoverOffset:6 }] },
-    options:{
-      responsive:true, maintainAspectRatio:false, cutout:'68%',
-      onClick: (event, elements, chart) => {
-        if (elements.length > 0) {
-          toggleSet(activeGrupos, chart.data.labels[elements[0].index]);
-          renderAll();
-        }
-      },
-      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=> ` ${c.label}: ${fmtBRL(c.parsed)} (${(c.parsed/values.reduce((a,b)=>a+b,0)*100).toFixed(1)}%)` } } }
-    }
-  });
-  const total = values.reduce((a,b)=>a+b,0);
-  document.getElementById('legendGrupo').innerHTML = labels.map((l,i)=>`
-    <div class="li"><span class="dot" style="background:${colors[i]}"></span>${l} · ${total?(values[i]/total*100).toFixed(1):0}%</div>
-  `).join('') || '<span style="color:var(--muted-dim)">Sem dados para esse filtro</span>';
-}
-
-function renderSetorChart(data){
-  destroyChart('setor');
-  document.getElementById('clearSetor').style.display = activeSetores.size > 0 ? 'inline-block' : 'none';
-
-  const map = {};
-  data.forEach(d=>{ map[d.setor] = (map[d.setor]||0) + d.totalAtual; });
-  const labels = Object.keys(map).sort((a,b)=>map[b]-map[a]);
-  const values = labels.map(l=>map[l]);
-  const colors = labels.map((l,i)=> SECTOR_PALETTE[i % SECTOR_PALETTE.length]);
-
-  const ctx = document.getElementById('chartSetor');
-  charts.setor = new Chart(ctx, {
-    type:'doughnut',
-    data:{ labels, datasets:[{ data:values, backgroundColor:colors, borderColor:'#121B2C', borderWidth:3, hoverOffset:6 }] },
-    options:{
-      responsive:true, maintainAspectRatio:false, cutout:'68%',
-      onClick: (event, elements, chart) => {
-        if (elements.length > 0) {
-          toggleSet(activeSetores, chart.data.labels[elements[0].index]);
-          renderAll();
-        }
-      },
-      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=> ` ${c.label}: ${fmtBRL(c.parsed)} (${(c.parsed/values.reduce((a,b)=>a+b,0)*100).toFixed(1)}%)` } } }
-    }
-  });
-  const total = values.reduce((a,b)=>a+b,0);
-  document.getElementById('legendSetor').innerHTML = labels.map((l,i)=>`
-    <div class="li"><span class="dot" style="background:${colors[i]}"></span>${l} · ${total?(values[i]/total*100).toFixed(1):0}%</div>
-  `).join('') || '<span style="color:var(--muted-dim)">Sem dados para esse filtro</span>';
-}
-
-function renderAtivoChart(data){
-  destroyChart('ativo');
-  document.getElementById('clearAtivo').style.display = activeAtivos.size > 0 ? 'inline-block' : 'none';
-
-  const map = {};
-  data.forEach(d=>{ map[d.ativo] = (map[d.ativo]||0) + d.totalAtual; });
-  const labels = Object.keys(map).sort((a,b)=>map[b]-map[a]);
-  const values = labels.map(l=>map[l]);
-  const colors = labels.map((l,i)=> SECTOR_PALETTE[i % SECTOR_PALETTE.length]);
-
-  const ctx = document.getElementById('chartAtivo');
-  charts.ativo = new Chart(ctx, {
-    type:'doughnut',
-    data:{ labels, datasets:[{ data:values, backgroundColor:colors, borderColor:'#121B2C', borderWidth:3, hoverOffset:6 }] },
-    options:{
-      responsive:true, maintainAspectRatio:false, cutout:'68%',
-      onClick: (event, elements, chart) => {
-        if (elements.length > 0) {
-          toggleSet(activeAtivos, chart.data.labels[elements[0].index]);
-          renderAll();
-        }
-      },
-      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=> ` ${c.label}: ${fmtBRL(c.parsed)} (${(c.parsed/values.reduce((a,b)=>a+b,0)*100).toFixed(1)}%)` } } }
-    }
-  });
-  const total = values.reduce((a,b)=>a+b,0);
-  document.getElementById('legendAtivo').innerHTML = labels.map((l,i)=>`
-    <div class="li"><span class="dot" style="background:${colors[i]}"></span>${l} · ${total?(values[i]/total*100).toFixed(1):0}%</div>
-  `).join('') || '<span style="color:var(--muted-dim)">Sem dados para esse filtro</span>';
-}
 
 function truncateLabel(s, max){ return s.length > max ? s.slice(0, max-1) + '…' : s; }
 
@@ -1912,7 +1764,6 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
     document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b===btn));
     document.querySelectorAll('.page-view').forEach(pv=> pv.style.display = 'none');
     document.getElementById('page-'+page).style.display = '';
-    if(page === 'ativos') updateAtivoFilterNotice();
     if(page === 'principal') renderPrincipalPage();
     if(page === 'dashboard') renderAll();
   });

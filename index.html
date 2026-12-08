@@ -664,7 +664,7 @@ function loadCacheFromStorage(){
 const GROUP_COLORS = { 'Ações':'#C9A24B', 'Fundo Imobiliário':'#4FB6C7', 'ETF USA':'#8B7FD1', 'Criptomoeda':'#E08E45' };
 const GROUP_ORDER = ['Ações', 'Fundo Imobiliário', 'ETF USA', 'Criptomoeda'];
 const SECTOR_PALETTE = ['#C9A24B','#4FB6C7','#8B7FD1','#E08E45','#6FA8DC','#D46A6A','#7FC8A9','#B08BC7','#E0C15A','#5D9C8F'];
-const TIPO_COLORS = { 'Brasil':'#C9A24B', 'Exterior':'#8B7FD1' };
+const TIPO_COLORS = { 'Brasil':'#8cac89', 'Exterior':'#b6878b' };
 
 const fmtBRL = (v) => (Number(v) || 0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
 const fmtNum = (v, d=2) => (Number(v) || 0).toLocaleString('pt-BR', {minimumFractionDigits:d, maximumFractionDigits:d});
@@ -1568,7 +1568,7 @@ function renderSankey(data){
   const catKey = (m, g) => m + '||' + g;
   const setorKey = (m, g, s) => m + '||' + g + '||' + s;
 
-  // --- Links Carteira -> Mercado: cor distinta (#4FB6C7) para a lacuna ---
+  // --- Links Carteira -> Mercado: cor por mercado (Brasil / Exterior) ---
   let carteiraCursor = marginTop;
   const linksCM = mercadoNodes.map(m => {
     const share = total > 0 ? m.value / total : 0;
@@ -1576,7 +1576,7 @@ function renderSankey(data){
     const y0t = carteiraCursor;
     const y0b = y0t + sliceH;
     carteiraCursor = y0b;
-    return { x0:xCarteira+nodeW, x1:xMercado, y0t, y0b, y1t:m.y0, y1b:m.y1, color:'#4FB6C7' };
+    return { x0:xCarteira+nodeW, x1:xMercado, y0t, y0b, y1t:m.y0, y1b:m.y1, color:colorMerc(m.key) };
   });
 
   // --- Links Mercado -> Categoria: cor original da CATEGORIA ---
@@ -1640,7 +1640,7 @@ function renderSankey(data){
   svg += `<text x="${xSetor}" y="20" fill="#5D6883" font-size="10.5" letter-spacing="1" font-weight="600">SETOR</text>`;
   svg += `<text x="${xAtivo}" y="20" fill="#5D6883" font-size="10.5" letter-spacing="1" font-weight="600">ATIVO</text>`;
 
-  linksCM.forEach(l => svg += `<path d="${ribbon(l)}" fill="${l.color}" opacity="0.32"></path>`);
+  linksCM.forEach(l => svg += `<path d="${ribbon(l)}" fill="${l.color}" opacity="0.42"></path>`);
   linksMC.forEach(l => svg += `<path d="${ribbon(l)}" fill="${l.color}" opacity="0.5"></path>`);
   linksCS.forEach(l => svg += `<path d="${ribbon(l)}" fill="${l.color}" opacity="0.38"></path>`);
   linksSA.forEach(l => svg += `<path d="${ribbon(l)}" fill="${l.color}" opacity="0.28"></path>`);
